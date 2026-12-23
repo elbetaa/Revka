@@ -1,0 +1,1 @@
+HeadsetControl is a separate open-source project, shipped unmodified with Gamekit. Source code: https://github.com/Sapd/HeadsetControl

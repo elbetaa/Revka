@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+slint-preview/target/
+
+# Notes kept only on the development PC
+CLAUDE.md
+PORTING.md
+dev/build/
+dev/extract_tweaks.py

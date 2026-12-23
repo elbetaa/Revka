@@ -1,0 +1,24 @@
+Revka vs Medal - CS2 practice deathmatch, both H.265 1080p 60 fps 10 Mbps, Revka's cache in memory
+2026-12-23 22-00-15, 120 seconds, 32 CPU threads
+CPU % is a share of the whole processor, like Task Manager.
+
+Reading              Revka (avg / peak)    Medal (avg / peak)
+-------------------------------------------------------------
+CPU %                       0.34 / 0.68           1.80 / 2.61
+GPU %                       4.76 / 6.00         11.13 / 12.00
+GPU 3D %                    0.00 / 0.00           2.26 / 5.00
+GPU encode %                4.76 / 6.00         11.13 / 12.00
+RAM MB                  331.66 / 402.90       523.40 / 607.50
+VRAM MB                 168.30 / 168.30       287.99 / 306.60
+Disk read MB/s              0.00 / 0.01           3.64 / 3.72
+Disk write MB/s             0.00 / 0.00           3.64 / 3.74
+
+Revka wrote about 0 MB, Medal wrote about 437 MB.
+
+Processes counted:
+  Medal : Medal
+  Medal : MedalEncoder
+  Medal : medal-overlay
+  Medal : MedalSteamUtils
+  Revka : revka
+

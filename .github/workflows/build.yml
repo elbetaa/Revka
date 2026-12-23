@@ -1,0 +1,67 @@
+name: Build (Windows)
+
+# Every push to the main branch: a test build (Actions → artifact).
+# A tag like v2.0.1: a release with Revka.exe (what the app's updater installs; GitHub publishes its
+# SHA-256, which the updater checks) and Revka-<version>-win64.zip (the program and its tools folder).
+# The release notes come from .github/release-notes.md: update it before tagging.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: slint-preview
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: slint-preview
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME.TrimStart('v') -ne $version) {
+            throw "The tag $env:GITHUB_REF_NAME doesn't match Cargo.toml's version $version."
+          }
+          New-Item -ItemType Directory -Force out/Revka | Out-Null
+          Copy-Item target/release/revka.exe out/Revka.exe
+          Copy-Item target/release/revka.exe out/Revka/Revka.exe
+          Copy-Item -Recurse tools out/Revka/tools
+          Copy-Item res/tweaks/CREDITS.md out/Revka/tools/TWEAK-CREDITS.md
+          Compress-Archive -Path out/Revka -DestinationPath "out/Revka-$version-win64.zip"
+          "VERSION=$version" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "Revka.exe: {0:N1} MB" -f ((Get-Item out/Revka.exe).Length / 1MB) | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Revka
+          path: |
+            slint-preview/out/Revka.exe
+            slint-preview/out/Revka-*-win64.zip
+          if-no-files-found: error
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Revka ${{ env.VERSION }}
+          body_path: .github/release-notes.md
+          make_latest: true
+          files: |
+            slint-preview/out/Revka.exe
+            slint-preview/out/Revka-*-win64.zip

@@ -1,0 +1,1133 @@
+[
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Settings still shows your account; only the promotions go.",
+  "id": "settings-365-ads",
+  "place": "privacy/ads",
+  "category": "privacy",
+  "risk": "safe",
+  "recommended": "always",
+  "title": "Turn off Microsoft 365 ads in Settings",
+  "summary": "Removes the Microsoft 365 and account offers from the Settings home page.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableConsumerAccountStateContent",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Every other Settings page stays.",
+  "id": "settings-home",
+  "place": "privacy/ads",
+  "category": "privacy",
+  "risk": "safe",
+  "title": "Hide the Home page in Settings",
+  "summary": "Settings opens on System instead of a page of recommendations and offers.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "SettingsPageVisibility",
+    "kind": "string",
+    "value": "hide:home"
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Pick your own wallpaper again afterwards if Spotlight was on.",
+  "id": "desktop-spotlight",
+  "place": "privacy/ads",
+  "category": "privacy",
+  "risk": "safe",
+  "title": "Turn off Windows Spotlight on the desktop",
+  "summary": "Stops Windows changing your wallpaper to Bing pictures and showing their 'Learn about this picture' icon.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableSpotlightCollectionOnDesktop",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "Revka blocks the Store's search catalogue on this PC. The Store itself still works and searches normally.",
+  "id": "store-search",
+  "place": "privacy/search",
+  "category": "privacy",
+  "risk": "moderate",
+  "title": "Don't show Microsoft Store results in Start search",
+  "summary": "Start search stops suggesting apps from the Store.",
+  "applyPs": "$f = \"$env:LOCALAPPDATA\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalState\\store.db\"; if (-not (Test-Path (Split-Path $f))) { throw 'The Microsoft Store isn''t installed.' }; if (-not (Test-Path $f)) { New-Item -ItemType File -Path $f -Force | Out-Null }; icacls $f /deny '*S-1-1-0:(F)' | Out-Null; if ($LASTEXITCODE) { throw 'Windows refused the change.' }",
+  "revertPs": "$f = \"$env:LOCALAPPDATA\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalState\\store.db\"; if (Test-Path $f) { icacls $f /remove:d '*S-1-1-0' | Out-Null }",
+  "checkPs": "$f = \"$env:LOCALAPPDATA\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalState\\store.db\"; if (-not (Test-Path (Split-Path $f))) { 'x' } elseif ((Test-Path $f) -and ((Get-Acl $f).Access | Where-Object { $_.AccessControlType -eq 'Deny' -and $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value -eq 'S-1-1-0' })) { '1' } else { '0' }"
+ },
+ {
+  "kind": "service",
+  "impact": "low",
+  "details": "Windows AI features still work when you use them.",
+  "id": "ai-service",
+  "place": "privacy/ai",
+  "category": "ai",
+  "risk": "safe",
+  "services": [
+   "WSAIFabricSvc"
+  ],
+  "start": 3,
+  "title": "Don't start the Windows AI service with Windows",
+  "summary": "The service behind Windows' AI features starts only when something needs it.",
+  "recommended": "safe"
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Edge still works as before; it just shows less.",
+  "id": "edge-ads",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "title": "Edge: turn off ads, news and suggestions",
+  "summary": "No MSN feed or sponsored sites on new tabs, no Rewards, no 'make Edge your default' nags.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "NewTabPageContentEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "NewTabPageHideDefaultTopSites",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "TabServicesEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "AlternateErrorPagesEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "UserFeedbackAllowed",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ShowRecommendationsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "WalletDonationEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "HideFirstRunExperience",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ShowMicrosoftRewards",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "DefaultBrowserSettingEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "DefaultBrowserSettingsCampaignEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "SpotlightExperiencesAndRecommendationsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ShowAcrobatSubscriptionButton",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Goes with the other Edge AI switches here.",
+  "id": "edge-ai",
+  "place": "privacy/browsers",
+  "category": "ai",
+  "risk": "safe",
+  "title": "Edge: turn off its other AI features",
+  "summary": "No Copilot button, AI history search, AI themes or AI on the new tab page.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "Microsoft365CopilotChatIconEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "EdgeEntraCopilotPageContext",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "EdgeHistoryAISearchEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "GenAILocalFoundationalModelSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "NewTabPageBingChatEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "BuiltInAIAPIsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "AIGenThemesEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ShareBrowsingHistoryWithCopilotSearchAllowed",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Chrome shows 'Managed by your organisation' in its menu while policies like this are set.",
+  "id": "chrome-ai",
+  "place": "privacy/browsers",
+  "category": "ai",
+  "risk": "safe",
+  "title": "Chrome: turn off Gemini and AI features",
+  "summary": "No Gemini, AI mode, 'help me write', AI history search or AI tab tools.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "AIModeSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "AutofillPredictionSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "ChromeSuggestionsSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "CreateThemesSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "DevToolsGenAiSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "FindAndFillWithGeminiSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "GeminiSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "GeminiSparkSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "GenAILocalFoundationalModelSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "HelpMeWriteSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "HistorySearchSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "SearchContentSharingSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "SmartTabSharingSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "TabCompareSettings",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "ThirdPartyAiChatSettings",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "VoiceTypingSettings",
+    "kind": "dword",
+    "value": 2
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Brave shows 'Managed by your organisation' in its menu while these are set.",
+  "id": "brave-bloat",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "title": "Brave: turn off Rewards, Wallet, VPN, Leo AI and News",
+  "summary": "Hides Brave's extras so it's just a browser.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+    "name": "BraveRewardsDisabled",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+    "name": "BraveWalletDisabled",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+    "name": "BraveVPNDisabled",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+    "name": "BraveAIChatEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+    "name": "BraveTalkDisabled",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+    "name": "BraveNewsDisabled",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "feature",
+  "impact": "low",
+  "details": "Needs Windows Pro or higher and virtualisation turned on in the BIOS.",
+  "id": "add-sandbox",
+  "feature": "Containers-DisposableClientVM",
+  "enable": true,
+  "place": "debloat/features",
+  "category": "background",
+  "risk": "safe",
+  "title": "Add Windows Sandbox",
+  "summary": "A throwaway Windows to try programs safely; everything in it is deleted when you close it."
+ },
+ {
+  "kind": "feature",
+  "impact": "low",
+  "details": "Install a distribution afterwards with 'wsl --install'. Uses virtualisation, which a few anti-cheats dislike.",
+  "id": "add-wsl",
+  "feature": "Microsoft-Windows-Subsystem-Linux,VirtualMachinePlatform",
+  "enable": true,
+  "place": "debloat/features",
+  "category": "background",
+  "risk": "safe",
+  "title": "Add Windows Subsystem for Linux",
+  "summary": "Run Linux programs and a Linux terminal on Windows."
+ },
+ {
+  "kind": "feature",
+  "impact": "low",
+  "details": "Needs Windows Pro or higher. Some games' anti-cheat and some emulators don't run while the hypervisor is on.",
+  "id": "add-hyperv",
+  "feature": "Microsoft-Hyper-V-All",
+  "enable": true,
+  "place": "debloat/features",
+  "category": "background",
+  "risk": "moderate",
+  "title": "Add Hyper-V",
+  "summary": "Microsoft's virtual machines."
+ },
+ {
+  "kind": "feature",
+  "impact": "low",
+  "details": "Windows downloads it from Windows Update.",
+  "id": "add-dotnet35",
+  "feature": "NetFx3",
+  "enable": true,
+  "place": "debloat/features",
+  "category": "background",
+  "risk": "safe",
+  "title": "Add .NET Framework 3.5",
+  "summary": "Older programs and games built for .NET 2 and 3 need it."
+ },
+ {
+  "kind": "feature",
+  "impact": "low",
+  "details": "Only for old games that ask for it.",
+  "id": "add-legacy-media",
+  "feature": "LegacyComponents,DirectPlay",
+  "enable": true,
+  "place": "debloat/features",
+  "category": "background",
+  "risk": "safe",
+  "title": "Add DirectPlay and legacy components",
+  "summary": "Some games from before 2008 need DirectPlay to start."
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "The devices work without Synapse. Revka blocks Windows' Razer installer folder and turns off driver co-installers, which other device makers' pop-up installers use too. Install Synapse yourself if you want it.",
+  "id": "razer-block",
+  "place": "debloat/installs",
+  "category": "background",
+  "risk": "moderate",
+  "title": "Stop Razer software installing itself",
+  "summary": "Plugging in a Razer device no longer pops up the Synapse installer.",
+  "applyPs": "$p = \"$env:SystemRoot\\Installer\\Razer\"; if (Test-Path $p) { Remove-Item \"$p\\*\" -Recurse -Force -ErrorAction SilentlyContinue } else { New-Item -Path $p -ItemType Directory | Out-Null }; icacls $p /deny '*S-1-1-0:(W)' | Out-Null; if ($LASTEXITCODE) { throw 'Windows refused the change.' }; New-Item 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer' -Force | Out-Null; Set-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer' -Name DisableCoInstallers -Value 1 -Type DWord",
+  "revertPs": "$p = \"$env:SystemRoot\\Installer\\Razer\"; if (Test-Path $p) { icacls $p /remove:d '*S-1-1-0' | Out-Null }; Remove-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer' -Name DisableCoInstallers -ErrorAction SilentlyContinue",
+  "checkPs": "$p = \"$env:SystemRoot\\Installer\\Razer\"; if ((Test-Path $p) -and ((Get-Acl $p).Access | Where-Object { $_.AccessControlType -eq 'Deny' -and $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value -eq 'S-1-1-0' })) { '1' } else { '0' }"
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "Your Logitech devices keep working. G Hub and Logi Options+ still install normally if you want them.",
+  "id": "logi-block",
+  "place": "debloat/installs",
+  "category": "background",
+  "risk": "safe",
+  "title": "Stop Logitech's download assistant installing itself",
+  "summary": "Windows Update keeps putting back the Logi Download Assistant with Logitech drivers; this blocks it.",
+  "applyPs": "Stop-Process -Name logi_download_assistant -Force -ErrorAction SilentlyContinue; $p = Join-Path $(if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }) 'LogiDownloadAssistant'; if (Test-Path $p) { Remove-Item \"$p\\*\" -Recurse -Force -ErrorAction SilentlyContinue } else { New-Item -Path $p -ItemType Directory | Out-Null }; icacls $p /deny '*S-1-1-0:(W)' | Out-Null; if ($LASTEXITCODE) { throw 'Windows refused the change.' }",
+  "revertPs": "$p = Join-Path $(if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }) 'LogiDownloadAssistant'; if (Test-Path $p) { icacls $p /remove:d '*S-1-1-0' | Out-Null }",
+  "checkPs": "$p = Join-Path $(if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }) 'LogiDownloadAssistant'; if ((Test-Path $p) -and ((Get-Acl $p).Access | Where-Object { $_.AccessControlType -eq 'Deny' -and $_.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value -eq 'S-1-1-0' })) { '1' } else { '0' }"
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Also stops anti-theft software built into some laptops. Undo if you rely on your maker's software coming back by itself.",
+  "id": "wpbt-off",
+  "place": "debloat/installs",
+  "category": "background",
+  "risk": "risky",
+  "restart": true,
+  "title": "Stop your PC maker's software installing itself at start-up (WPBT)",
+  "summary": "Boards and laptops can tell Windows to run their installer at every start (Armoury Crate, MSI Center and the like).",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+    "name": "DisableWpbtExecution",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "Widgets, some Windows help pages and apps that open links in Edge stop working until you install another browser and make it the default. WebView2, which other apps use, stays. Undo installs Edge again with winget (needs internet).",
+  "id": "remove-edge",
+  "place": "debloat/store",
+  "category": "background",
+  "risk": "risky",
+  "title": "Remove Microsoft Edge",
+  "summary": "Uninstalls the Edge browser completely.",
+  "applyPs": "$dir = \"${env:ProgramFiles(x86)}\\Microsoft\\Edge\\Application\"; $setup = Get-ChildItem \"$dir\\*\\Installer\\setup.exe\" -ErrorAction SilentlyContinue | Select-Object -Last 1; if (-not $setup) { throw 'Edge isn''t installed.' }; New-Item -Path \"$env:SystemRoot\\SystemApps\\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\\MicrosoftEdge.exe\" -Force | Out-Null; Start-Process -FilePath $setup.FullName -ArgumentList '--uninstall --system-level --force-uninstall --delete-profile' -Wait",
+  "revertPs": "winget install Microsoft.Edge --source winget --silent --accept-package-agreements --accept-source-agreements | Out-Null; if ($LASTEXITCODE) { throw 'winget couldn''t install Edge.' }",
+  "checkPs": "if (Test-Path \"${env:ProgramFiles(x86)}\\Microsoft\\Edge\\Application\\msedge.exe\") { '0' } else { '1' }"
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Your PC feels ready sooner after sign-in. On a slow hard disk start-up apps all start at once.",
+  "id": "startup-delay",
+  "place": "speed/policies",
+  "category": "performance",
+  "risk": "safe",
+  "recommended": "always",
+  "title": "Start your start-up apps without waiting",
+  "summary": "Windows normally waits about 10 seconds after sign-in before starting start-up apps.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+    "name": "Startupdelayinmsec",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+    "name": "WaitForIdleState",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Use Maintenance's disk clean-up instead when you want space back.",
+  "id": "storage-sense-off",
+  "place": "speed/policies",
+  "category": "background",
+  "risk": "safe",
+  "title": "Turn off Storage Sense",
+  "summary": "Windows stops clearing temporary files and the Recycle Bin by itself.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+    "name": "01",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "With a full drive, Windows updates can fail until you free space. Only worth it on small drives.",
+  "id": "reserved-storage-off",
+  "place": "speed/policies",
+  "category": "background",
+  "risk": "risky",
+  "title": "Turn off reserved storage",
+  "summary": "Gives back the 7 to 10 GB Windows keeps aside for updates.",
+  "applyPs": "$o = DISM /Online /Set-ReservedStorageState /State:Disabled; if ($LASTEXITCODE) { throw (($o | Out-String).Trim()) }",
+  "revertPs": "$o = DISM /Online /Set-ReservedStorageState /State:Enabled; if ($LASTEXITCODE) { throw (($o | Out-String).Trim()) }",
+  "checkPs": "$o = DISM /Online /Get-ReservedStorageState | Out-String; if ($o -match 'Disabled') { '1' } elseif ($o -match 'Enabled') { '0' } else { 'x' }"
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Most useful after removing Game Bar, which otherwise leaves 'You'll need a new app to open this link' pop-ups. Win+G and recording stop working until you undo.",
+  "id": "gamebar-links",
+  "place": "speed/input",
+  "category": "input",
+  "risk": "moderate",
+  "title": "Stop the Xbox button and game pop-ups opening Game Bar",
+  "summary": "The controller's Xbox button and 'ms-gamebar' pop-ups no longer open Game Bar.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\GameBar",
+    "name": "UseNexusForGameBarEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebar",
+    "name": "",
+    "kind": "string",
+    "value": "URL:ms-gamebar"
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebar",
+    "name": "URL Protocol",
+    "kind": "string",
+    "value": ""
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebar",
+    "name": "NoOpenWith",
+    "kind": "string",
+    "value": ""
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebar\\shell\\open\\command",
+    "name": "",
+    "kind": "string",
+    "value": "C:\\Windows\\System32\\systray.exe"
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebarservices",
+    "name": "",
+    "kind": "string",
+    "value": "URL:ms-gamebarservices"
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebarservices",
+    "name": "URL Protocol",
+    "kind": "string",
+    "value": ""
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebarservices",
+    "name": "NoOpenWith",
+    "kind": "string",
+    "value": ""
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\ms-gamebarservices\\shell\\open\\command",
+    "name": "",
+    "kind": "string",
+    "value": "C:\\Windows\\System32\\systray.exe"
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Mail, chat and updates catch up when you wake the PC. Only affects PCs with Modern Standby.",
+  "id": "standby-network-off",
+  "place": "speed/power",
+  "category": "power",
+  "risk": "moderate",
+  "title": "No network while the PC sleeps (Modern Standby)",
+  "summary": "Laptops stop downloading and syncing while asleep, so they drain less and stay cooler in a bag.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+    "name": "ACSettingIndex",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+    "name": "DCSettingIndex",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Only works if the PC's firmware still supports S3; on many new laptops sleep stops working altogether until you undo. Restart needed.",
+  "id": "s3-sleep",
+  "place": "speed/power",
+  "category": "power",
+  "risk": "risky",
+  "restart": true,
+  "title": "Use classic sleep (S3) instead of Modern Standby",
+  "summary": "The PC sleeps fully off the network, like older PCs.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Power",
+    "name": "PlatformAoAcOverride",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Uses a Windows feature switch Microsoft may remove in a later update.",
+  "id": "start-old-layout",
+  "place": "system/start",
+  "category": "visual",
+  "risk": "moderate",
+  "restart": true,
+  "title": "Keep the previous Start menu",
+  "summary": "Brings back the Start layout from before the 25H2 redesign.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\3036241548",
+    "name": "EnabledState",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Uses a Windows feature switch Microsoft may remove in a later update.",
+  "id": "start-webview",
+  "place": "system/start",
+  "category": "visual",
+  "risk": "moderate",
+  "restart": true,
+  "title": "Turn off the web parts of the new Start menu",
+  "summary": "Start stops loading web content, so it opens faster.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260",
+    "name": "EnabledState",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "Revka keeps a copy of your Start pins; undo puts them back. Pin what you want again from All apps.",
+  "id": "start-clear-pins",
+  "place": "system/start",
+  "category": "visual",
+  "risk": "moderate",
+  "title": "Remove every pin from Start",
+  "summary": "Clears the pinned apps, ads and suggested apps from Start in one go.",
+  "applyPs": "$d = \"$env:LOCALAPPDATA\\Packages\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\LocalState\"; if (-not (Test-Path \"$d\\start2.bin\")) { throw 'This Start menu doesn''t keep its pins where Revka expects.' }; if (-not (Test-Path '{data}\\start2-backup.bin')) { Copy-Item \"$d\\start2.bin\" '{data}\\start2-backup.bin' }; Copy-Item '{data}\\start-blank.bin' \"$d\\start2.bin\" -Force; Stop-Process -Name StartMenuExperienceHost -Force -ErrorAction SilentlyContinue",
+  "revertPs": "$d = \"$env:LOCALAPPDATA\\Packages\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\LocalState\"; if (Test-Path '{data}\\start2-backup.bin') { Copy-Item '{data}\\start2-backup.bin' \"$d\\start2.bin\" -Force; Remove-Item '{data}\\start2-backup.bin'; Stop-Process -Name StartMenuExperienceHost -Force -ErrorAction SilentlyContinue }",
+  "checkPs": "if (Test-Path '{data}\\start2-backup.bin') { '1' } else { '0' }"
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Saves some memory; the first File Explorer window opens a moment slower.",
+  "id": "explorer-preload-off",
+  "place": "system/explorer",
+  "category": "performance",
+  "risk": "safe",
+  "afterChange": "explorer",
+  "title": "Don't preload File Explorer",
+  "summary": "Windows stops keeping a hidden File Explorer ready in memory.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ShouldPrelaunchFileExplorer",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Every folder uses the plain details view.",
+  "id": "folder-type-off",
+  "place": "system/explorer",
+  "category": "performance",
+  "risk": "safe",
+  "afterChange": "explorer",
+  "title": "Don't guess folder types",
+  "summary": "Big folders open faster: File Explorer stops scanning them to pick a picture, music or video view.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell",
+    "name": "FolderType",
+    "kind": "string",
+    "value": "NotSpecified"
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "They stay under This PC.",
+  "id": "duplicate-drives",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "afterChange": "explorer",
+  "title": "Show USB drives only once",
+  "summary": "Removable drives stop appearing twice in File Explorer's side panel.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\DelegateFolders\\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}",
+    "name": "",
+    "kind": "nokey",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "The folder and its files stay where they are.",
+  "id": "hide-music",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "afterChange": "explorer",
+  "title": "Hide Music from This PC",
+  "summary": "The Music folder no longer shows under This PC.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FolderDescriptions\\{a0c69a99-21c8-4671-8703-7934162fcf1d}\\PropertyBag",
+    "name": "ThisPCPolicy",
+    "kind": "string",
+    "value": "Hide"
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Sharing still works from File Explorer's toolbar and Settings.",
+  "id": "tidy-context-menu",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "afterChange": "explorer",
+  "title": "Tidy the right-click menu",
+  "summary": "Hides 'Give access to', 'Include in library' and 'Share' from the menu.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
+    "name": "{f81e9010-6ea4-11ce-a7ff-00aa003ca9f6}",
+    "kind": "string",
+    "value": ""
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
+    "name": "{3dad6c5d-2167-4cae-9914-f99e41c12cfa}",
+    "kind": "string",
+    "value": ""
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
+    "name": "{e2bf9676-5f8f-435c-97eb-11607a5bedf7}",
+    "kind": "string",
+    "value": ""
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "New Windows features arrive with the normal monthly updates instead of early.",
+  "id": "update-asap-off",
+  "place": "system/update",
+  "category": "background",
+  "risk": "safe",
+  "title": "Don't get new features as soon as they're out",
+  "summary": "Turns off 'Get the latest updates as soon as they're available'.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+    "name": "IsContinuousInnovationOptedIn",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "You still get security fixes. New Windows features and some driver fixes arrive up to a year later.",
+  "id": "security-updates-only",
+  "place": "system/update",
+  "category": "background",
+  "risk": "risky",
+  "title": "Security updates only",
+  "summary": "Holds back new Windows versions for a year and monthly updates for 4 days, so others find the bugs first.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "DeferFeatureUpdates",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "DeferFeatureUpdatesPeriodInDays",
+    "kind": "dword",
+    "value": 365
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "DeferQualityUpdates",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "DeferQualityUpdatesPeriodInDays",
+    "kind": "dword",
+    "value": 4
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+    "name": "BranchReadinessLevel",
+    "kind": "dword",
+    "value": 20
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "A drive that's already encrypted stays encrypted. An unencrypted laptop's data can be read if it's stolen.",
+  "id": "bitlocker-auto-off",
+  "place": "system/security",
+  "category": "background",
+  "risk": "risky",
+  "title": "Don't encrypt the drive automatically",
+  "summary": "Stops Windows turning on device encryption (BitLocker) by itself, for example after a reinstall.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\BitLocker",
+    "name": "PreventDeviceEncryption",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Helps find which driver caused a crash.",
+  "id": "bsod-details",
+  "place": "system/security",
+  "category": "background",
+  "risk": "safe",
+  "title": "Show details on blue screens",
+  "summary": "Blue screens show the technical details instead of a sad face.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+    "name": "DisplayParameters",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+    "name": "DisableEmoticon",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Only for dual-boot PCs whose Linux uses UTC. On any other PC the clock goes wrong.",
+  "id": "utc-clock",
+  "place": "system/security",
+  "category": "background",
+  "risk": "risky",
+  "restart": true,
+  "title": "Keep the hardware clock in UTC",
+  "summary": "For PCs that also start Linux: the clock stops jumping by hours between the two.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation",
+    "name": "RealTimeIsUniversal",
+    "kind": "qword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Those warnings protect you from malicious .rdp files sent by email. Only for people who open their own .rdp files often.",
+  "id": "rdp-unsigned",
+  "place": "system/security",
+  "category": "background",
+  "risk": "risky",
+  "title": "No warnings for unsigned Remote Desktop files",
+  "summary": "Opening an .rdp file no longer asks you to confirm each time.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\\Client",
+    "name": "RedirectionWarningDialogVersion",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "cu",
+    "path": "SOFTWARE\\Microsoft\\Terminal Server Client",
+    "name": "RdpLaunchConsentAccepted",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "impact": "low",
+  "details": "Uses some disk space. Lets a repair restore the registry if it gets damaged.",
+  "id": "registry-backup",
+  "place": "system/more",
+  "category": "background",
+  "risk": "safe",
+  "restart": true,
+  "title": "Back up the registry every day",
+  "summary": "Windows keeps a copy of the registry in System32\\config\\RegBack again, as it used to.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Configuration Manager",
+    "name": "EnablePeriodicBackup",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "command",
+  "impact": "low",
+  "details": "An accurate clock matters for game sign-ins and anti-cheat.",
+  "id": "ntp-pool",
+  "place": "system/more",
+  "category": "background",
+  "risk": "safe",
+  "title": "Set the clock from pool.ntp.org",
+  "summary": "Uses the worldwide NTP pool instead of time.windows.com, which is often slow or out of reach.",
+  "applyPs": "w32tm /config /manualpeerlist:'pool.ntp.org,0x8' /syncfromflags:manual /update | Out-Null; Restart-Service w32time -ErrorAction SilentlyContinue; w32tm /resync | Out-Null",
+  "revertPs": "w32tm /config /manualpeerlist:'time.windows.com,0x9' /syncfromflags:manual /update | Out-Null; Restart-Service w32time -ErrorAction SilentlyContinue",
+  "checkPs": "$v = (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters' -ErrorAction SilentlyContinue).NtpServer; if ($v -match 'pool\\.ntp\\.org') { '1' } else { '0' }"
+ }
+]

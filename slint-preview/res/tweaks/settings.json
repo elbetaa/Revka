@@ -1,0 +1,750 @@
+[
+  {
+    "kind": "icon",
+    "id": "icon-pc",
+    "group": "desktop",
+    "title": "This PC",
+    "description": "Shows this icon on the desktop.",
+    "clsid": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "icon",
+    "id": "icon-recycle",
+    "group": "desktop",
+    "title": "Recycle Bin",
+    "description": "Shows this icon on the desktop.",
+    "clsid": "{645FF040-5081-101B-9F08-00AA002F954E}",
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "icon",
+    "id": "icon-network",
+    "group": "desktop",
+    "title": "Network",
+    "description": "Shows this icon on the desktop.",
+    "clsid": "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}",
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "icon",
+    "id": "icon-user",
+    "group": "desktop",
+    "title": "Your user folder",
+    "description": "Shows this icon on the desktop.",
+    "clsid": "{59031a47-3f72-44a7-89c5-5595fe6b30ee}",
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "icon",
+    "id": "icon-control",
+    "group": "desktop",
+    "title": "Control Panel",
+    "description": "Shows this icon on the desktop.",
+    "clsid": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}",
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "special",
+    "id": "shortcut-arrows",
+    "group": "desktop",
+    "title": "Shortcut arrows",
+    "description": "The small arrow on shortcut icons."
+  },
+  {
+    "kind": "dword",
+    "id": "taskbar-left",
+    "group": "taskbar",
+    "title": "Start button on the left",
+    "description": "Aligns the taskbar icons to the left, like Windows 10.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarAl",
+    "on": 0,
+    "off": 1,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "widgets",
+    "group": "taskbar",
+    "title": "Widgets button",
+    "description": "Weather and news on the taskbar.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarDa",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "task-view",
+    "group": "taskbar",
+    "title": "Task View button",
+    "description": "Shows all windows and desktops.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ShowTaskViewButton",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "end-task",
+    "group": "taskbar",
+    "title": "End task in the taskbar menu",
+    "description": "Right-click a program on the taskbar to close it at once.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+    "name": "TaskbarEndTask",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "search-box",
+    "group": "taskbar",
+    "title": "Search box on the taskbar",
+    "description": "Off hides it; search still opens from Start.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+    "name": "SearchboxTaskbarMode",
+    "on": 2,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "clock-seconds",
+    "group": "taskbar",
+    "title": "Seconds on the clock",
+    "description": "Shows seconds in the taskbar clock.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ShowSecondsInSystemClock",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "bing-search",
+    "group": "taskbar",
+    "title": "Web results in Start search",
+    "description": "Off keeps searches on this PC instead of Bing.",
+    "hive": "cu",
+    "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+    "name": "DisableSearchBoxSuggestions",
+    "on": 0,
+    "off": 1,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "notifications",
+    "group": "taskbar",
+    "title": "Notifications",
+    "description": "Pop-ups from apps and Windows.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+    "name": "ToastEnabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "tips",
+    "group": "taskbar",
+    "title": "Tips and suggestions",
+    "description": "Suggestions about Windows features.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338389Enabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false
+  },
+  {
+    "kind": "special",
+    "id": "dark-mode",
+    "group": "explorer",
+    "title": "Dark mode",
+    "description": "Dark windows, menus and taskbar.",
+    "place": "system/look"
+  },
+  {
+    "kind": "dword",
+    "id": "file-extensions",
+    "group": "explorer",
+    "title": "Show file extensions",
+    "description": "Shows .exe, .zip and so on after file names.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "HideFileExt",
+    "on": 0,
+    "off": 1,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "hidden-files",
+    "group": "explorer",
+    "title": "Show hidden files",
+    "description": "Shows files and folders marked hidden.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Hidden",
+    "on": 1,
+    "off": 2,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "compact",
+    "group": "explorer",
+    "title": "Compact view",
+    "description": "Less space between files in File Explorer.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "UseCompactMode",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "checkboxes",
+    "group": "explorer",
+    "title": "Item check boxes",
+    "description": "Tick boxes to select several files.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "AutoCheckSelect",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "special",
+    "id": "classic-menu",
+    "group": "explorer",
+    "title": "Classic right-click menu",
+    "description": "The full Windows 10 menu instead of 'Show more options'."
+  },
+  {
+    "kind": "dword",
+    "id": "clipboard-history",
+    "group": "explorer",
+    "title": "Clipboard history",
+    "description": "Win+V shows what you copied before.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Clipboard",
+    "name": "EnableClipboardHistory",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "snap-assist",
+    "group": "explorer",
+    "title": "Snap assist",
+    "description": "Suggests windows to fill the other half when you snap one.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "SnapAssist",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false,
+    "place": "system/desktop"
+  },
+  {
+    "kind": "dword",
+    "id": "shake",
+    "group": "explorer",
+    "title": "Shake to minimise",
+    "description": "Shaking a window minimises all the others.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "DisallowShaking",
+    "on": 0,
+    "off": 1,
+    "defaultOn": false,
+    "explorer": false,
+    "place": "system/desktop"
+  },
+  {
+    "kind": "dword",
+    "id": "game-mode",
+    "group": "gaming",
+    "title": "Game Mode",
+    "description": "Windows gives the game priority and holds off updates.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\GameBar",
+    "name": "AutoGameModeEnabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "game-bar",
+    "group": "gaming",
+    "title": "Game Bar (Win+G)",
+    "description": "The Xbox overlay with widgets, clips and screenshots.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\GameBar",
+    "name": "UseNexusForGameBarEnabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "background-recording",
+    "group": "gaming",
+    "title": "Background recording",
+    "description": "Records the last minutes of play all the time (costs some FPS).",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+    "name": "AppCaptureEnabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "special",
+    "id": "mouse-acceleration",
+    "group": "gaming",
+    "title": "Mouse acceleration",
+    "description": "'Enhance pointer precision'. Off gives the same movement for the same hand motion."
+  },
+  {
+    "kind": "special",
+    "id": "fullscreen-optimizations",
+    "group": "gaming",
+    "title": "Fullscreen optimizations",
+    "description": "Windows runs full-screen games like borderless windows. Turning it off helps a few older games."
+  },
+  {
+    "kind": "dword",
+    "id": "hags",
+    "group": "gaming",
+    "title": "Hardware-accelerated GPU scheduling",
+    "description": "Needed for DLSS Frame Generation. Restart Windows after changing it.",
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+    "name": "HwSchMode",
+    "on": 2,
+    "off": 1,
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "string",
+    "id": "numlock",
+    "group": "system",
+    "title": "Num Lock on at start-up",
+    "description": "The number pad works straight away on the sign-in screen.",
+    "hive": "cu",
+    "path": "Control Panel\\Keyboard",
+    "name": "InitialKeyboardIndicators",
+    "on": "2",
+    "off": "0",
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "developer-mode",
+    "group": "system",
+    "title": "Developer Mode",
+    "description": "Lets you run apps and scripts you made yourself.",
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock",
+    "name": "AllowDevelopmentWithoutDevLicense",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "sideloading",
+    "group": "system",
+    "title": "Install apps from outside the Store",
+    "description": "Allows trusted app packages (.msix) from anywhere.",
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock",
+    "name": "AllowAllTrustedApps",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "long-paths",
+    "group": "system",
+    "title": "Long file paths",
+    "description": "Allows paths longer than 260 characters (some mods and tools need it).",
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+    "name": "LongPathsEnabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": false
+  },
+  {
+    "kind": "choice",
+    "id": "taskbar-combine",
+    "group": "taskbar",
+    "title": "Combine taskbar buttons",
+    "description": "Whether a program's windows share one button, and when labels show.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarGlomLevel",
+    "options": [
+      {
+        "label": "Always, hide labels",
+        "value": 0
+      },
+      {
+        "label": "When the taskbar is full",
+        "value": 1
+      },
+      {
+        "label": "Never",
+        "value": 2
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": true
+  },
+  {
+    "kind": "choice",
+    "id": "taskbar-combine-other",
+    "group": "taskbar",
+    "title": "Combine buttons on other taskbars",
+    "description": "The same, for the taskbars on your other monitors.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "MMTaskbarGlomLevel",
+    "options": [
+      {
+        "label": "Always, hide labels",
+        "value": 0
+      },
+      {
+        "label": "When the taskbar is full",
+        "value": 1
+      },
+      {
+        "label": "Never",
+        "value": 2
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": true
+  },
+  {
+    "kind": "choice",
+    "id": "taskbar-other-monitors",
+    "group": "taskbar",
+    "title": "Show apps on other monitors' taskbars",
+    "description": "Which taskbar a window's button appears on when you have several monitors.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "MMTaskbarMode",
+    "options": [
+      {
+        "label": "All taskbars",
+        "value": 0
+      },
+      {
+        "label": "Main taskbar and where it's open",
+        "value": 1
+      },
+      {
+        "label": "Only where it's open",
+        "value": 2
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "last-active-click",
+    "group": "taskbar",
+    "title": "Click a grouped button to go to its last window",
+    "description": "Instead of showing the windows to pick from. Click again to go through them.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "LastActiveClick",
+    "on": 1,
+    "off": 0,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "battery-percent",
+    "group": "taskbar",
+    "title": "Battery percentage next to the clock",
+    "description": "Shows the number by the battery icon on laptops.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "IsBatteryPercentageEnabled",
+    "on": 1,
+    "off": null,
+    "defaultOn": false,
+    "explorer": true
+  },
+  {
+    "kind": "choice",
+    "id": "alt-tab-tabs",
+    "group": "taskbar",
+    "title": "Browser tabs in Alt+Tab",
+    "description": "How many Edge tabs Alt+Tab shows next to your windows.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "MultiTaskingAltTabFilter",
+    "options": [
+      {
+        "label": "Windows only",
+        "value": 3
+      },
+      {
+        "label": "3 most recent tabs",
+        "value": 2
+      },
+      {
+        "label": "5 most recent tabs",
+        "value": 1
+      },
+      {
+        "label": "20 most recent tabs",
+        "value": 0
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": false
+  },
+  {
+    "kind": "string",
+    "id": "window-snapping",
+    "group": "taskbar",
+    "title": "Snap windows",
+    "description": "Drag a window to a screen edge or corner to resize it.",
+    "hive": "cu",
+    "path": "Control Panel\\Desktop",
+    "name": "WindowArrangementActive",
+    "on": "1",
+    "off": "0",
+    "defaultOn": true,
+    "explorer": false
+  },
+  {
+    "kind": "dword",
+    "id": "scrollbars",
+    "group": "explorer",
+    "title": "Always show scroll bars",
+    "description": "Instead of thin bars that appear only when you move the mouse.",
+    "hive": "cu",
+    "path": "Control Panel\\Accessibility",
+    "name": "DynamicScrollbars",
+    "on": 0,
+    "off": 1,
+    "defaultOn": false,
+    "explorer": false,
+    "place": "system/look"
+  },
+  {
+    "kind": "choice",
+    "id": "explorer-opens",
+    "group": "explorer",
+    "title": "File Explorer opens to",
+    "description": "The folder a new File Explorer window starts in.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "LaunchTo",
+    "options": [
+      {
+        "label": "Home",
+        "value": 2
+      },
+      {
+        "label": "This PC",
+        "value": 1
+      },
+      {
+        "label": "Downloads",
+        "value": 3
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": false
+  },
+  {
+    "kind": "choice",
+    "id": "drive-letters",
+    "group": "explorer",
+    "title": "Drive letters",
+    "description": "Where drive letters show next to drive names.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+    "name": "ShowDriveLettersFirst",
+    "options": [
+      {
+        "label": "After the name",
+        "value": 0
+      },
+      {
+        "label": "Before the name",
+        "value": 4
+      },
+      {
+        "label": "Hidden",
+        "value": 2
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "nav-home",
+    "group": "explorer",
+    "title": "Home in the side panel",
+    "description": "File Explorer's Home page with recent and recommended files.",
+    "hive": "cu",
+    "path": "Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
+    "name": "System.IsPinnedToNameSpaceTree",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "nav-gallery",
+    "group": "explorer",
+    "title": "Gallery in the side panel",
+    "description": "The photo gallery view in File Explorer.",
+    "hive": "cu",
+    "path": "Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}",
+    "name": "System.IsPinnedToNameSpaceTree",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "nav-onedrive",
+    "group": "explorer",
+    "title": "OneDrive in the side panel",
+    "description": "Your OneDrive folder in File Explorer's side panel.",
+    "hive": "cu",
+    "path": "Software\\Classes\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}",
+    "name": "System.IsPinnedToNameSpaceTree",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": true
+  },
+  {
+    "kind": "dword",
+    "id": "start-phone",
+    "group": "start",
+    "title": "Phone Link in Start",
+    "description": "Shows your phone's messages and calls beside Start.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Start\\Companions\\Microsoft.YourPhone_8wekyb3d8bbwe",
+    "name": "IsEnabled",
+    "on": 1,
+    "off": 0,
+    "defaultOn": true,
+    "explorer": false,
+    "place": "system/start"
+  },
+  {
+    "kind": "dword",
+    "id": "start-all-apps",
+    "group": "start",
+    "title": "All apps list in Start",
+    "description": "The list of every installed app.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "NoStartMenuMorePrograms",
+    "on": 0,
+    "off": 1,
+    "defaultOn": true,
+    "explorer": true,
+    "place": "system/start"
+  },
+  {
+    "kind": "choice",
+    "id": "start-all-view",
+    "group": "start",
+    "title": "All apps view",
+    "description": "How Start lays out the list of every app.",
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+    "name": "AllAppsViewMode",
+    "options": [
+      {
+        "label": "By category",
+        "value": 0
+      },
+      {
+        "label": "Grid",
+        "value": 1
+      },
+      {
+        "label": "List",
+        "value": 2
+      }
+    ],
+    "defaultIndex": 0,
+    "explorer": false,
+    "place": "system/start"
+  },
+  {
+    "kind": "app",
+    "id": "snip-key",
+    "group": "desktop",
+    "title": "Screen snip shortcut (Win+Shift+S)",
+    "description": "Off: Revka catches Win+Shift+S so the Snipping Tool doesn't open. Print Screen and the Snipping Tool app still work. Only while Revka is running.",
+    "defaultOn": true
+  }
+]

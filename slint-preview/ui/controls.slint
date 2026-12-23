@@ -1,0 +1,644 @@
+import { Theme } from "theme.slint";
+
+// Line icons (Lucide, ISC licence), coloured with the text colour.
+export global Icons {
+    public pure function get(name: string) -> image {
+        if name == "house" { return @image-url("icons/house.svg"); }
+        if name == "activity" { return @image-url("icons/activity.svg"); }
+        if name == "rocket" { return @image-url("icons/rocket.svg"); }
+        if name == "gamepad-2" { return @image-url("icons/gamepad-2.svg"); }
+        if name == "layers" { return @image-url("icons/layers.svg"); }
+        if name == "gauge" { return @image-url("icons/gauge.svg"); }
+        if name == "mouse" { return @image-url("icons/mouse.svg"); }
+        if name == "video" { return @image-url("icons/video.svg"); }
+        if name == "trash" { return @image-url("icons/trash-2.svg"); }
+        if name == "pencil" { return @image-url("icons/pencil.svg"); }
+        if name == "play" { return @image-url("icons/play.svg"); }
+        if name == "pause" { return @image-url("icons/pause.svg"); }
+        if name == "volume" { return @image-url("icons/volume-2.svg"); }
+        if name == "scissors" { return @image-url("icons/scissors.svg"); }
+        if name == "shield" { return @image-url("icons/shield.svg"); }
+        if name == "package" { return @image-url("icons/package.svg"); }
+        if name == "server-cog" { return @image-url("icons/server-cog.svg"); }
+        if name == "zap" { return @image-url("icons/zap.svg"); }
+        if name == "monitor-cog" { return @image-url("icons/monitor-cog.svg"); }
+        if name == "memory-stick" { return @image-url("icons/memory-stick.svg"); }
+        if name == "wifi" { return @image-url("icons/wifi.svg"); }
+        if name == "wrench" { return @image-url("icons/wrench.svg"); }
+        if name == "settings" { return @image-url("icons/settings.svg"); }
+        if name == "search" { return @image-url("icons/search.svg"); }
+        if name == "x" { return @image-url("icons/x.svg"); }
+        if name == "palette" { return @image-url("icons/palette.svg"); }
+        if name == "chevron-left" { return @image-url("icons/chevron-left.svg"); }
+        if name == "chevron-up" { return @image-url("icons/chevron-up.svg"); }
+        if name == "grip-vertical" { return @image-url("icons/grip-vertical.svg"); }
+        if name == "history" { return @image-url("icons/history.svg"); }
+        if name == "crosshair" { return @image-url("icons/crosshair.svg"); }
+        if name == "bell" { return @image-url("icons/bell.svg"); }
+        if name == "headphones" { return @image-url("icons/headphones.svg"); }
+        if name == "mic" { return @image-url("icons/mic.svg"); }
+        if name == "shrink" { return @image-url("icons/shrink.svg"); }
+        if name == "share" { return @image-url("icons/share.svg"); }
+        if name == "keyboard" { return @image-url("icons/keyboard.svg"); }
+        if name == "battery" { return @image-url("icons/battery.svg"); }
+        if name == "chevron-down" { return @image-url("icons/chevron-down.svg"); }
+        if name == "chevron-right" { return @image-url("icons/chevron-right.svg"); }
+        if name == "chevrons-up-down" { return @image-url("icons/chevrons-up-down.svg"); }
+        if name == "check" { return @image-url("icons/check.svg"); }
+        if name == "cpu" { return @image-url("icons/cpu.svg"); }
+        if name == "sun-moon" { return @image-url("icons/sun-moon.svg"); }
+        if name == "info" { return @image-url("icons/info.svg"); }
+        if name == "download" { return @image-url("icons/download.svg"); }
+        if name == "folder" { return @image-url("icons/folder.svg"); }
+        if name == "power" { return @image-url("icons/power.svg"); }
+        if name == "paint-bucket" { return @image-url("icons/paint-bucket.svg"); }
+        if name == "monitor" { return @image-url("icons/monitor.svg"); }
+        if name == "scan-eye" { return @image-url("icons/scan-eye.svg"); }
+        if name == "refresh-cw" { return @image-url("icons/refresh-cw.svg"); }
+        if name == "thermometer" { return @image-url("icons/thermometer.svg"); }
+        if name == "fan" { return @image-url("icons/fan.svg"); }
+        if name == "shield-check" { return @image-url("icons/shield-check.svg"); }
+        if name == "cloud-upload" { return @image-url("icons/cloud-upload.svg"); }
+        if name == "hard-drive" { return @image-url("icons/hard-drive.svg"); }
+        return @image-url("icons/info.svg");
+    }
+}
+
+export component Icon inherits Image {
+    in property <string> name;
+    in property <color> tint: Theme.text;
+    source: Icons.get(root.name);
+    colorize: root.tint;
+    width: 16px;
+    height: 16px;
+}
+
+// A plain card: the setting rows, tiles and lists sit on these.
+export component Card inherits Rectangle {
+    in property <bool> hoverable: true;
+    background: root.hoverable && area.has-hover ? Theme.card-hover : Theme.card;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.border;
+    animate background { duration: 100ms; }
+    area := TouchArea { }
+}
+
+// One setting: icon, title and description on the left, its control on the right.
+export component SettingCard inherits Card {
+    in property <string> icon;
+    in property <string> title;
+    in property <string> description;
+    // The recommended choice, under the description (accent colour).
+    in property <string> tip;
+    min-height: 66px;
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 16px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        spacing: 16px;
+        Icon { name: root.icon; y: (parent.height - self.height) / 2; }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.title; color: Theme.text; font-size: Theme.body; }
+            if root.description != "": Text {
+                text: root.description;
+                color: Theme.text-secondary;
+                font-size: Theme.small;
+                wrap: word-wrap;
+            }
+            if root.tip != "": Text {
+                text: root.tip;
+                color: Theme.accent;
+                font-size: Theme.small;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            @children
+        }
+    }
+}
+
+export component ToggleSwitch inherits Rectangle {
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    width: 84px;
+    height: 32px;
+    opacity: root.enabled ? 1 : 0.4;
+    HorizontalLayout {
+        alignment: end;
+        spacing: 12px;
+        Text {
+            text: root.checked ? "On" : "Off";
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            width: 40px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 10px;
+            background: root.checked ? (area.has-hover ? Theme.accent.brighter(10%) : Theme.accent) : (area.has-hover ? Theme.hover : transparent);
+            border-width: root.checked ? 0 : 1px;
+            border-color: Theme.text-secondary;
+            animate background { duration: 120ms; }
+            Rectangle {
+                width: area.pressed ? 17px : (area.has-hover ? 14px : 12px);
+                height: self.width;
+                border-radius: self.width / 2;
+                x: root.checked ? parent.width - self.width - 4px : 4px;
+                y: (parent.height - self.height) / 2;
+                background: root.checked ? Theme.on-accent : Theme.text-secondary;
+                animate x, width { duration: 150ms; easing: ease-out; }
+            }
+            area := TouchArea {
+                enabled: root.enabled;
+                clicked => {
+                    root.checked = !root.checked;
+                    root.toggled(root.checked);
+                }
+            }
+        }
+    }
+}
+
+// A drop-down list like Windows 11's: the chosen item, up/down arrows, a list that opens over it.
+export component Dropdown inherits Rectangle {
+    in property <[string]> items;
+    in-out property <int> current;
+    callback selected(int);
+    width: 180px;
+    height: 32px;
+    border-radius: Theme.radius-small;
+    background: area.has-hover ? Theme.hover : Theme.field;
+    border-width: 1px;
+    border-color: Theme.border;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 10px;
+        Text {
+            text: root.items[root.current];
+            color: Theme.text;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Icon { name: "chevrons-up-down"; width: 14px; height: 14px; y: (parent.height - self.height) / 2; tint: Theme.text-secondary; }
+    }
+    area := TouchArea { clicked => { list.show(); } }
+    list := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: root.width;
+        Rectangle {
+            background: Theme.popup;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000060;
+            VerticalLayout {
+                padding: 4px;
+                for item[i] in root.items: Rectangle {
+                    height: 34px;
+                    border-radius: 4px;
+                    background: row.has-hover ? Theme.hover : transparent;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 10px;
+                        Text { text: item; color: Theme.text; vertical-alignment: center; }
+                        if i == root.current: Icon { name: "check"; tint: Theme.accent; y: (parent.height - self.height) / 2; }
+                    }
+                    row := TouchArea {
+                        clicked => {
+                            root.current = i;
+                            root.selected(i);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> enabled: true;
+    in property <bool> outlined;
+    callback clicked;
+    height: 32px;
+    min-width: 96px;
+    border-radius: Theme.radius-small;
+    opacity: root.enabled ? 1 : 0.45;
+    background: root.primary ? (area.has-hover && root.enabled ? Theme.accent.brighter(8%) : Theme.accent) : (area.has-hover && root.enabled ? Theme.hover : Theme.field);
+    border-width: 1px;
+    border-color: root.outlined ? Theme.accent : (root.primary ? transparent : Theme.border);
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        Text {
+            text: root.text;
+            color: root.primary ? Theme.on-accent : Theme.text;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    area := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component SearchBox inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <string> placeholder: "Search";
+    // The text was typed or cleared.
+    callback edited();
+    height: 34px;
+    border-radius: Theme.radius-small;
+    background: Theme.field;
+    border-width: 1px;
+    border-color: input.has-focus ? Theme.accent : Theme.border;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 8px;
+        spacing: 10px;
+        Icon { name: "search"; width: 15px; height: 15px; y: (parent.height - self.height) / 2; tint: Theme.text-secondary; }
+        Rectangle {
+            input := TextInput {
+                color: Theme.text;
+                vertical-alignment: center;
+                single-line: true;
+                edited => { root.edited(); }
+            }
+            if input.text == "": Text {
+                text: root.placeholder;
+                color: Theme.text-tertiary;
+                vertical-alignment: center;
+                x: 0;
+            }
+        }
+        if input.text != "": Rectangle {
+            width: 22px;
+            Icon { name: "x"; width: 14px; height: 14px; tint: Theme.text-secondary; }
+            TouchArea { clicked => { input.text = ""; root.edited(); } }
+        }
+    }
+}
+
+export component Tile inherits Card {
+    in property <string> label;
+    in property <string> value;
+    in property <float> fraction;
+    in property <bool> warn;
+    in property <string> note;
+    min-height: root.note == "" ? 84px : 102px;
+    VerticalLayout {
+        alignment: start;
+        padding: 14px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 3px;
+        Text { text: root.label; font-size: Theme.small; color: Theme.text-secondary; }
+        Text { text: root.value; font-size: 22px; font-weight: 600; color: Theme.text; }
+        Rectangle {
+            height: 4px;
+            border-radius: 2px;
+            background: Theme.divider;
+            Rectangle {
+                x: 0;
+                width: parent.width * clamp(root.fraction, 0, 1);
+                height: parent.height;
+                border-radius: 2px;
+                background: root.warn ? Theme.warn : Theme.accent;
+                animate width { duration: 500ms; easing: ease; }
+            }
+        }
+        if root.note != "": Text { text: root.note; font-size: Theme.small; color: Theme.text-secondary; wrap: word-wrap; }
+    }
+}
+
+export component Ring inherits Rectangle {
+    in property <float> value;
+    in property <string> label;
+    width: 56px;
+    height: 56px;
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 56;
+        viewbox-height: 56;
+        stroke: Theme.divider;
+        stroke-width: 4px;
+        MoveTo { x: 28; y: 3; }
+        ArcTo { x: 28; y: 53; radius-x: 25; radius-y: 25; sweep: true; }
+        ArcTo { x: 28; y: 3; radius-x: 25; radius-y: 25; sweep: true; }
+    }
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 56;
+        viewbox-height: 56;
+        stroke: Theme.good;
+        stroke-width: 4px;
+        MoveTo { x: 28; y: 3; }
+        ArcTo {
+            x: 28 + 25 * sin(360deg * min(root.value, 0.999));
+            y: 28 - 25 * cos(360deg * min(root.value, 0.999));
+            radius-x: 25;
+            radius-y: 25;
+            large-arc: root.value > 0.5;
+            sweep: true;
+        }
+    }
+    Text { text: root.label; font-size: 18px; font-weight: 600; color: Theme.text; }
+}
+
+// A row of a side list: icon and name, a light fill when chosen, an accent bar when asked.
+export component NavRow inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> bar: true;
+    callback clicked;
+    height: 36px;
+    border-radius: 4px;
+    background: root.selected ? Theme.selection : (area.has-hover ? Theme.hover : transparent);
+    animate background { duration: 100ms; }
+    if root.selected && root.bar: Rectangle {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        width: 3px;
+        height: 16px;
+        border-radius: 1.5px;
+        background: Theme.accent;
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        spacing: 12px;
+        Icon { name: root.icon; y: (parent.height - self.height) / 2; }
+        Text { text: root.label; color: Theme.text; vertical-alignment: center; overflow: elide; }
+    }
+    area := TouchArea { clicked => { root.clicked(); } }
+}
+
+// Tabs under a page title: pills, the chosen one filled.
+export struct TabItem {
+    key: string,
+    title: string,
+}
+
+export component TabBar inherits HorizontalLayout {
+    in property <[TabItem]> tabs;
+    in property <string> current;
+    callback picked(string);
+    spacing: 8px;
+    alignment: start;
+    for t in root.tabs: Rectangle {
+        height: 32px;
+        width: label.preferred-width + 28px;
+        border-radius: 16px;
+        background: t.key == root.current ? Theme.text : (touch.has-hover ? Theme.hover : transparent);
+        border-width: t.key == root.current ? 0 : 1px;
+        border-color: Theme.border;
+        label := Text {
+            text: t.title;
+            color: t.key == root.current ? Theme.pane : Theme.text-secondary;
+            font-weight: t.key == root.current ? 600 : 400;
+            font-size: 13px;
+            vertical-alignment: center;
+        }
+        touch := TouchArea { clicked => { root.picked(t.key); } }
+    }
+}
+
+// A page in the row under the top bar.
+export component PagePill inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    callback clicked;
+    height: 30px;
+    width: pl.preferred-width + 28px;
+    border-radius: 15px;
+    background: root.selected ? Theme.field : (pa.has-hover ? Theme.hover : transparent);
+    pl := Text {
+        text: root.label;
+        color: root.selected ? Theme.text : Theme.text-secondary;
+        font-weight: root.selected ? 600 : 400;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+    pa := TouchArea { clicked => { root.clicked(); } }
+}
+
+// A group in the top bar: its name, with an accent line under the open one.
+export component TopTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    callback clicked;
+    width: tl.preferred-width + 20px;
+    tl := Text {
+        text: root.label;
+        color: root.selected ? Theme.text : (ta.has-hover ? Theme.text : Theme.text-secondary);
+        font-weight: root.selected ? 600 : 400;
+        vertical-alignment: center;
+    }
+    if root.selected: Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        x: 10px;
+        width: parent.width - 20px;
+        background: Theme.accent;
+    }
+    ta := TouchArea { clicked => { root.clicked(); } }
+}
+
+// A live reading in the top bar.
+export component Chip inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> warn;
+    height: 28px;
+    width: cl.preferred-width + cv.preferred-width + 26px;
+    border-radius: 14px;
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.border;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        cl := Text { text: root.label; color: Theme.text-tertiary; font-size: 12px; vertical-alignment: center; }
+        cv := Text { text: root.value; color: root.warn ? Theme.warn : Theme.text; font-size: 12px; font-weight: 600; vertical-alignment: center; }
+    }
+}
+
+// One change on a tweak page.
+export struct TweakCardData {
+    id: string,
+    title: string,
+    summary: string,
+    details: string,
+    on: bool,
+    can-switch: bool,
+    busy: bool,
+    available: bool,
+    // 0 small, 1 medium, 2 high impact; -1 for a Windows setting
+    level: int,
+    // 0 safe, 1 moderate, 2 risky
+    risk: int,
+    suggested: bool,
+    tags: string,
+    note: string,
+    // A choice instead of a switch: the options, and which is set.
+    choices: [string],
+    choice: int,
+}
+
+export component TweakCard inherits Rectangle {
+    in property <TweakCardData> data;
+    in-out property <bool> open;
+    callback toggled(string, bool);
+    callback chosen(string, int);
+    background: Theme.card;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.border;
+    min-height: body.preferred-height;
+    body := VerticalLayout {
+        padding-left: 18px;
+        padding-right: 16px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 6px;
+        HorizontalLayout {
+            spacing: 14px;
+            VerticalLayout {
+                spacing: 3px;
+                alignment: center;
+                Text { text: root.data.title; color: root.data.available ? Theme.text : Theme.text-tertiary; wrap: word-wrap; }
+                Text { text: root.data.summary; color: Theme.text-secondary; font-size: Theme.small; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    height: 18px;
+                    if root.data.level >= 0: HorizontalLayout {
+                        spacing: 2px;
+                        alignment: start;
+                        for b[i] in [0, 1, 2]: Rectangle {
+                            y: (parent.height - self.height);
+                            width: 3px;
+                            height: 6px + i * 4px;
+                            border-radius: 1px;
+                            background: i <= root.data.level ? Theme.accent : Theme.border;
+                        }
+                    }
+                    if root.data.level >= 0: Text {
+                        text: ["Small impact", "Medium impact", "High impact"][root.data.level];
+                        color: Theme.text-tertiary;
+                        font-size: Theme.small;
+                        vertical-alignment: center;
+                    }
+                    if root.data.risk > 0: Rectangle {
+                        width: risk-text.preferred-width + 12px;
+                        border-radius: 4px;
+                        background: root.data.risk == 2 ? #e8112330 : #ffb90026;
+                        risk-text := Text {
+                            text: root.data.risk == 2 ? "Risky" : "Moderate";
+                            color: root.data.risk == 2 ? #ff99a4 : Theme.warn;
+                            font-size: Theme.small;
+                        }
+                    }
+                    if root.data.suggested: Rectangle {
+                        width: sug.preferred-width + 12px;
+                        border-radius: 4px;
+                        background: Theme.selection;
+                        sug := Text { text: "Suggested"; color: Theme.accent; font-size: Theme.small; }
+                    }
+                    if root.data.tags != "": Text { text: root.data.tags; color: Theme.text-tertiary; font-size: Theme.small; vertical-alignment: center; }
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 6px;
+                horizontal-stretch: 0;
+                if root.data.busy: Text { text: "Working…"; color: Theme.text-secondary; vertical-alignment: center; }
+                if !root.data.busy && root.data.available && root.data.choices.length > 0: Dropdown {
+                    width: 210px;
+                    y: (parent.height - self.height) / 2;
+                    items: root.data.choices;
+                    current: root.data.choice;
+                    selected(i) => { root.chosen(root.data.id, i); }
+                }
+                if !root.data.busy && root.data.available && root.data.choices.length == 0: ToggleSwitch {
+                    y: (parent.height - self.height) / 2;
+                    enabled: root.data.can-switch;
+                    checked: root.data.on;
+                    toggled(on) => { root.toggled(root.data.id, on); }
+                }
+                if !root.data.busy && !root.data.available: Text { text: "Not for this PC"; color: Theme.text-tertiary; font-size: Theme.small; vertical-alignment: center; }
+                Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    y: (parent.height - self.height) / 2;
+                    border-radius: 4px;
+                    background: more.has-hover ? Theme.hover : transparent;
+                    Icon { name: root.open ? "chevron-down" : "chevron-right"; width: 14px; height: 14px; }
+                    more := TouchArea { clicked => { root.open = !root.open; } }
+                }
+            }
+        }
+        if root.open: VerticalLayout {
+            spacing: 4px;
+            padding-top: 4px;
+            if root.data.details != "": Text { text: root.data.details; color: Theme.text-secondary; font-size: Theme.small; wrap: word-wrap; }
+            if root.data.note != "": Text { text: root.data.note; color: Theme.warn; font-size: Theme.small; wrap: word-wrap; }
+        }
+        if !root.open && root.data.note != "": Text { text: root.data.note; color: Theme.text-tertiary; font-size: Theme.small; wrap: word-wrap; }
+    }
+}
+
+// A slider: drag or click along the track.
+export component Slider inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in-out property <float> value;
+    callback changed(float);
+    height: 28px;
+    property <float> f: (root.value - root.minimum) / max(0.0001, root.maximum - root.minimum);
+    Rectangle { y: (parent.height - 4px) / 2; height: 4px; border-radius: 2px; background: Theme.field; }
+    Rectangle { x: 0; y: (parent.height - 4px) / 2; width: parent.width * root.f; height: 4px; border-radius: 2px; background: Theme.accent; }
+    Rectangle {
+        x: root.width * root.f - 9px;
+        y: (parent.height - 18px) / 2;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: Theme.accent;
+        border-width: 3px;
+        border-color: Theme.window;
+    }
+    function set(x: length) {
+        let v = root.minimum + max(0, min(1, x / root.width)) * (root.maximum - root.minimum);
+        let s = round(v / root.step) * root.step;
+        if s != root.value {
+            root.value = s;
+            root.changed(s);
+        }
+    }
+    TouchArea {
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down { root.set(self.mouse-x); }
+        }
+        moved => {
+            if self.pressed { root.set(self.mouse-x); }
+        }
+    }
+}

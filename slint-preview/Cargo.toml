@@ -1,0 +1,102 @@
+[package]
+name = "revka"
+version = "1.0.0"
+description = "Revka: a free gaming companion for Windows"
+edition = "2021"
+publish = false
+
+[dependencies]
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "raw-window-handle-06", "accessibility"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
+nvml-wrapper = "0.11"
+png = "0.18"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+
+[target.'cfg(windows)'.dependencies]
+# The GPU renderer (OpenGL), for Settings › Performance › Rendering; off by default.
+slint = { version = "1.19", default-features = false, features = ["renderer-femtovg"] }
+raw-window-handle = "0.6"
+windows-numerics = "0.2"
+# #[implement] for the completion handler of per-app sound capture.
+windows-core = "0.61"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Direct2D",
+  "Win32_Graphics_Direct2D_Common",
+  "Win32_Graphics_DirectWrite",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Security",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_Networking_WinSock",
+  "Win32_Networking_WinHttp",
+  "Win32_Security_Cryptography",
+  "Win32_System_RemoteDesktop",
+  "Win32_UI_Shell",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_Power",
+  "Win32_System_SystemInformation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_IO",
+  "Win32_System_Ioctl",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Diagnostics_Debug",
+  "Win32_System_Kernel",
+  "Win32_System_Performance",
+  "Win32_System_Diagnostics_Etw",
+  "Win32_System_Time",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Controls",
+  "Win32_UI_Controls_Dialogs",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Devices_HumanInterfaceDevice",
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Devices_Properties",
+  "Win32_System_WinRT",
+  "Gaming_Input",
+  "Devices_Power",
+  "System_Power",
+  "Foundation_Collections",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_Devices_FunctionDiscovery",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_System_Variant",
+  "Win32_UI_Shell_Common",
+  "Win32_Media",
+  "Win32_Media_MediaFoundation",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Media_Audio",
+  "Win32_Media_KernelStreaming",
+  "Win32_Media_Multimedia",
+  "Graphics",
+  "Graphics_Capture",
+  "Graphics_DirectX",
+  "Graphics_DirectX_Direct3D11",
+  "Win32_System_WinRT_Direct3D11",
+  "Win32_System_WinRT_Graphics_Capture",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Only so it can be checked on a Linux machine; Revka itself is Windows-only.
+slint = { version = "1.19", default-features = false, features = ["backend-winit-x11"] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+opt-level = "s"
+# Thin link-time optimisation: the build fits in less memory (the home-lab PC ran out with full LTO).
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+strip = true

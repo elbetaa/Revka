@@ -1,0 +1,2708 @@
+[
+ {
+  "kind": "registry",
+  "id": "svchost-split",
+  "category": "performance",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Group Windows services by your RAM",
+  "summary": "Fewer service host processes on PCs with plenty of memory.",
+  "details": "Windows splits services into separate processes when RAM is above a threshold. Setting the threshold to your RAM size groups them again, saving a little memory and CPU time.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control",
+    "name": "SvcHostSplitThresholdInKB",
+    "kind": "dword",
+    "value": "$ram_kb"
+   }
+  ],
+  "restart": true,
+  "place": "speed/cpu"
+ },
+ {
+  "kind": "registry",
+  "id": "priority-separation",
+  "category": "performance",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Favour the program in front",
+  "summary": "Gives the active window's program shorter, more frequent turns on the CPU.",
+  "details": "Sets the processor scheduling value Windows uses for programs (Win32PrioritySeparation = 38). Background services get slightly less time.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+    "name": "Win32PrioritySeparation",
+    "kind": "dword",
+    "value": 38
+   }
+  ],
+  "recommended": "always",
+  "place": "speed/cpu"
+ },
+ {
+  "kind": "registry",
+  "id": "keyboard-latency",
+  "category": "performance",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Fastest key repeat",
+  "summary": "Shortest delay before a held key repeats, and the fastest repeat rate.",
+  "details": "The same as moving both keyboard sliders in Control Panel all the way. Takes effect after signing out and in.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Keyboard",
+    "name": "KeyboardDelay",
+    "kind": "string",
+    "value": "0"
+   },
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Keyboard",
+    "name": "KeyboardSpeed",
+    "kind": "string",
+    "value": "31"
+   }
+  ],
+  "restart": true,
+  "place": "speed/input"
+ },
+ {
+  "kind": "registry",
+  "id": "mmcss-games",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Give games priority in the multimedia scheduler",
+  "summary": "Reserves less CPU for background tasks and raises the priority of the Games task.",
+  "details": "Changes Windows' Multimedia Class Scheduler: background reserve 10% instead of 20%, network throttling off, Games task at high priority. Gains are small and vary by game.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+    "name": "SystemResponsiveness",
+    "kind": "dword",
+    "value": 10
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+    "name": "NetworkThrottlingIndex",
+    "kind": "dword",
+    "value": -1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+    "name": "GPU Priority",
+    "kind": "dword",
+    "value": 8
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+    "name": "Priority",
+    "kind": "dword",
+    "value": 6
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+    "name": "Scheduling Category",
+    "kind": "string",
+    "value": "High"
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+    "name": "SFIO Priority",
+    "kind": "string",
+    "value": "High"
+   }
+  ],
+  "restart": true,
+  "place": "speed/cpu"
+ },
+ {
+  "kind": "registry",
+  "id": "fast-startup",
+  "category": "power",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off fast startup",
+  "summary": "Shut down really shuts down, so drivers and Windows start fresh.",
+  "details": "Fast startup keeps part of Windows hibernated, which can carry driver problems over and makes 'Restart' and 'Shut down' behave differently. Start-up takes a few seconds longer.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+    "name": "HiberbootEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always",
+  "place": "speed/power"
+ },
+ {
+  "kind": "registry",
+  "id": "usb-suspend",
+  "category": "power",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Keep USB devices awake",
+  "summary": "Stops Windows putting idle USB devices to sleep (mice, headsets, controllers that drop out).",
+  "details": "Turns off USB selective suspend. Uses a little more power, so it's suggested on desktops only.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Services\\USB",
+    "name": "DisableSelectiveSuspend",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "desktop",
+  "restart": true,
+  "place": "speed/power"
+ },
+ {
+  "kind": "registry",
+  "id": "power-throttling",
+  "category": "power",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Turn off power throttling for all programs",
+  "summary": "Windows stops running background programs on efficient settings.",
+  "details": "Revka already does this for the game you play. This is the system-wide switch; it raises power use, so it's suggested on desktops only.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+    "name": "PowerThrottlingOff",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "desktop",
+  "restart": true,
+  "place": "speed/power"
+ },
+ {
+  "kind": "gpu-driver",
+  "id": "nvidia-pstate",
+  "vendor": "nvidia",
+  "valueName": "DisableDynamicPstate",
+  "value": 1,
+  "risk": "risky",
+  "category": "graphics",
+  "impact": "low",
+  "title": "NVIDIA: keep the graphics card at full clocks",
+  "summary": "Stops the card lowering its clocks between frames.",
+  "details": "Can smooth out frame times in some games, but the card runs hotter and uses much more power at idle. Undo if temperatures or fan noise go up.",
+  "place": "speed/graphics"
+ },
+ {
+  "kind": "gpu-driver",
+  "id": "amd-ulps",
+  "vendor": "amd",
+  "valueName": "EnableUlps",
+  "value": 0,
+  "risk": "moderate",
+  "category": "graphics",
+  "impact": "low",
+  "title": "AMD: turn off ultra-low power state",
+  "summary": "Stops the card going into its deepest sleep, which can cause stutter or black screens on wake.",
+  "details": "Mainly helps PCs with more than one AMD GPU or that flicker when the card wakes. Uses a little more power at idle.",
+  "place": "speed/graphics"
+ },
+ {
+  "kind": "registry",
+  "id": "telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Send Microsoft as little diagnostic data as possible",
+  "summary": "Sets the diagnostic data policy to its lowest level.",
+  "details": "Windows Home and Pro treat this as 'required data only'. Windows still works and updates normally.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+    "name": "AllowTelemetry",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always",
+  "place": "privacy/telemetry"
+ },
+ {
+  "kind": "registry",
+  "id": "error-reporting",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off error reporting",
+  "summary": "Crashes are no longer reported to Microsoft.",
+  "details": "Crash dumps for your own troubleshooting are still written.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
+    "name": "Disabled",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "always",
+  "place": "privacy/telemetry"
+ },
+ {
+  "kind": "registry",
+  "id": "advertising-id",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off the advertising ID",
+  "summary": "Apps can't use your advertising ID to show personalised ads.",
+  "details": "The same switch as Settings → Privacy → General.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+    "name": "Enabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always",
+  "place": "privacy/ads"
+ },
+ {
+  "kind": "registry",
+  "id": "location",
+  "category": "privacy",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Turn off location",
+  "summary": "No app or Windows feature can read your location.",
+  "details": "Maps, weather, time zone auto-detection and Find my device stop knowing where you are.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+    "name": "DisableLocation",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "place": "privacy/telemetry"
+ },
+ {
+  "kind": "registry",
+  "id": "cortana",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Cortana",
+  "summary": "Stops Cortana running in the background (Windows 10).",
+  "details": "Search keeps working.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "AllowCortana",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "windows10",
+  "place": "privacy/search"
+ },
+ {
+  "kind": "registry",
+  "id": "suggestions",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off suggestions and ads in Windows",
+  "summary": "No suggested apps in Start, tips on the lock screen or 'finish setting up' pages.",
+  "details": "Turns off the content Windows downloads to promote apps and features.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338388Enabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338389Enabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-353694Enabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-353696Enabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SystemPaneSuggestionsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SoftLandingEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+    "name": "ScoobeSystemSettingEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always",
+  "place": "privacy/ads"
+ },
+ {
+  "kind": "registry",
+  "id": "oem-reinstall",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Stop Windows reinstalling promoted apps",
+  "summary": "Apps you removed (games, trials, partner apps) don't come back on their own.",
+  "details": "Turns off silent app installs and Microsoft's 'consumer experience' that adds promoted apps.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SilentInstalledAppsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "PreInstalledAppsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "OemPreInstalledAppsEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableWindowsConsumerFeatures",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "always",
+  "place": "privacy/ads"
+ },
+ {
+  "kind": "registry",
+  "id": "recall",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Recall snapshots",
+  "summary": "Windows stops saving snapshots of your screen.",
+  "details": "Recall is on Copilot+ PCs with Windows 11 24H2 or newer. Snapshots cost disk space and some CPU while you play.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+    "name": "DisableAIDataAnalysis",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+    "name": "DisableAIDataAnalysis",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "always",
+  "notApplicable": {
+   "minBuild": 26100,
+   "note": "Needs Windows 11 24H2 or newer."
+  },
+  "place": "privacy/ai"
+ },
+ {
+  "kind": "registry",
+  "id": "click-to-do",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Click to Do",
+  "summary": "Removes the AI overlay that reads what's on screen.",
+  "details": "Windows 11 24H2 or newer, on Copilot+ PCs.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+    "name": "DisableClickToDo",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "always",
+  "notApplicable": {
+   "minBuild": 26100,
+   "note": "Needs Windows 11 24H2 or newer."
+  },
+  "place": "privacy/ai"
+ },
+ {
+  "kind": "registry",
+  "id": "copilot",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Copilot in Windows",
+  "summary": "Removes Copilot from the taskbar and stops it starting with Windows.",
+  "details": "The Copilot app can still be opened if it's installed; undo brings the button back.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+    "name": "TurnOffWindowsCopilot",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ShowCopilotButton",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always",
+  "place": "privacy/ai"
+ },
+ {
+  "kind": "registry",
+  "id": "menu-delay",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Open menus instantly",
+  "summary": "Removes the short wait before menus open.",
+  "details": "Takes effect after signing out and in.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Desktop",
+    "name": "MenuShowDelay",
+    "kind": "string",
+    "value": "0"
+   }
+  ],
+  "recommended": "always",
+  "restart": true,
+  "place": "system/explorer"
+ },
+ {
+  "kind": "registry",
+  "id": "animations",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off window and taskbar animations",
+  "summary": "Windows minimise, open and close at once.",
+  "details": "Saves a little GPU work and feels snappier on slower PCs.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Desktop\\WindowMetrics",
+    "name": "MinAnimate",
+    "kind": "string",
+    "value": "0"
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarAnimations",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "restart": true,
+  "place": "system/explorer"
+ },
+ {
+  "kind": "registry",
+  "id": "transparency",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off transparency effects",
+  "summary": "Solid colours instead of see-through Start, taskbar and windows.",
+  "details": "Saves a little GPU work. Revka's own window looks plain without it too.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+    "name": "EnableTransparency",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "place": "system/explorer"
+ },
+ {
+  "kind": "service",
+  "id": "svc-diagtrack",
+  "services": [
+   "DiagTrack"
+  ],
+  "start": 4,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Connected User Experiences and Telemetry",
+  "summary": "Sends diagnostic data to Microsoft.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-dmwappushservice",
+  "services": [
+   "dmwappushservice"
+  ],
+  "start": 4,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Device management push messages",
+  "summary": "Used by company device management; not needed at home.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-mapsbroker",
+  "services": [
+   "MapsBroker"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Downloaded maps manager",
+  "summary": "Updates offline maps in the background.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-retaildemo",
+  "services": [
+   "RetailDemo"
+  ],
+  "start": 4,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Retail demo",
+  "summary": "Only used by PCs on display in shops.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wersvc",
+  "services": [
+   "WerSvc"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Windows Error Reporting",
+  "summary": "Starts only when a program crashes.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wisvc",
+  "services": [
+   "wisvc"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Windows Insider",
+  "summary": "Only needed for Insider preview builds.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-trkwks",
+  "services": [
+   "TrkWks"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Distributed link tracking",
+  "summary": "Keeps shortcuts working when files move between network PCs.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wmpnetworksvc",
+  "services": [
+   "WMPNetworkSvc"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Windows Media Player network sharing",
+  "summary": "Shares your media library on the network.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-diagsvc",
+  "services": [
+   "diagsvc"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Diagnostic execution",
+  "summary": "Runs troubleshooters; starts when one opens.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-fax",
+  "services": [
+   "Fax"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Fax",
+  "summary": "Sends and receives faxes.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-remoteregistry",
+  "services": [
+   "RemoteRegistry"
+  ],
+  "start": 4,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Remote registry",
+  "summary": "Lets other PCs change this PC's registry.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-lfsvc",
+  "services": [
+   "lfsvc"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Geolocation",
+  "summary": "Tracks location for apps that ask for it.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-phonesvc",
+  "services": [
+   "PhoneSvc"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Phone service",
+  "summary": "Phone calls through apps like Phone Link.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-sysmain",
+  "services": [
+   "SysMain"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "SysMain (Superfetch)",
+  "summary": "Preloads apps into RAM. Helps on hard disks, little use on SSDs.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wsearch",
+  "services": [
+   "WSearch"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Windows Search indexing",
+  "summary": "Indexes files in the background. Search gets slower without it.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-stisvc",
+  "services": [
+   "stisvc"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Scanners and cameras (WIA)",
+  "summary": "Needed for scanners and some cameras.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-spooler",
+  "services": [
+   "Spooler"
+  ],
+  "start": 3,
+  "risk": "risky",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Print spooler",
+  "summary": "Needed to print. Only change this if you never print.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wbiosrvc",
+  "services": [
+   "WbioSrvc"
+  ],
+  "start": 3,
+  "risk": "risky",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Windows biometric service",
+  "summary": "Needed for fingerprint and face sign-in (Windows Hello).",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "registry",
+  "id": "activity-history",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off activity history",
+  "summary": "Windows stops recording which apps and files you open.",
+  "details": "Timeline-style history isn't kept or sent to Microsoft.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "EnableActivityFeed",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "PublishUserActivities",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "UploadUserActivities",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "tailored-experiences",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off tailored experiences",
+  "summary": "Microsoft stops using your diagnostic data for tips, ads and recommendations.",
+  "details": "The same switch as Settings → Privacy → Diagnostics.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+    "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "inking-typing",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off inking and typing personalisation",
+  "summary": "Windows stops collecting what you type and write to build a personal dictionary.",
+  "details": "Typing suggestions still work, just without learning from you.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\InputPersonalization",
+    "name": "RestrictImplicitInkCollection",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\InputPersonalization",
+    "name": "RestrictImplicitTextCollection",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+    "name": "HarvestContacts",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Personalization\\Settings",
+    "name": "AcceptedPrivacyPolicy",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Input\\TIPC",
+    "name": "Enabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "handwriting-reports",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't share handwriting samples",
+  "summary": "Handwriting recognition errors and samples aren't sent to Microsoft.",
+  "details": "Only matters on touch or pen PCs.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+    "name": "PreventHandwritingErrorReports",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC",
+    "name": "PreventHandwritingDataSharing",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "app-launch-tracking",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off app launch tracking",
+  "summary": "Windows stops tracking which apps you open to sort Start and search.",
+  "details": "Start's 'most used' list stops updating.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Start_TrackProgs",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "feedback-prompts",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Stop feedback prompts",
+  "summary": "No more 'How likely are you to recommend Windows?' pop-ups.",
+  "details": "The Feedback Hub app still works if you open it.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Siuf\\Rules",
+    "name": "NumberOfSIUFInPeriod",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+    "name": "DoNotShowFeedbackNotifications",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "delivery-optimization",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't share updates with other PCs",
+  "summary": "Updates download from Microsoft only, and your upload isn't used to send them to others.",
+  "details": "Sets Delivery Optimization to plain downloads. Saves upload bandwidth while you play.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+    "name": "DODownloadMode",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "widgets-off",
+  "place": "privacy/telemetry",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Windows widgets",
+  "summary": "Removes the news and weather board and stops it fetching in the background.",
+  "details": "Policy for the whole PC. The taskbar's widgets button disappears too.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+    "name": "AllowNewsAndInterests",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "service",
+  "id": "xbox-services",
+  "services": [
+   "XblAuthManager",
+   "XblGameSave",
+   "XboxNetApiSvc",
+   "XboxGipSvc"
+  ],
+  "start": 4,
+  "risk": "moderate",
+  "place": "privacy/telemetry",
+  "category": "services",
+  "impact": "low",
+  "title": "Turn off Xbox background services",
+  "summary": "Xbox sign-in, cloud saves and accessory services stop running.",
+  "details": "Game Pass and Xbox app games need these, and Xbox controller accessories lose firmware and button remapping. Only turn off if you don't use them.",
+  "group": true
+ },
+ {
+  "kind": "registry",
+  "id": "lock-screen-spotlight",
+  "place": "privacy/ads",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Spotlight on the lock screen",
+  "summary": "No more rotating pictures with tips and ads on the lock screen.",
+  "details": "Your own lock screen picture stays.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "RotatingLockScreenEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "RotatingLockScreenOverlayEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338387Enabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "start-recommendations",
+  "place": "privacy/ads",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Start recommendations",
+  "summary": "Start stops recommending apps and promotions.",
+  "details": "Recently opened files may still show, depending on your Windows version.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Start_IrisRecommendations",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "device-metadata",
+  "place": "privacy/ads",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't auto-install device makers' apps",
+  "summary": "Windows stops downloading device makers' apps and icons when you plug something in.",
+  "details": "Drivers still install; only the extra software and pictures are skipped.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata",
+    "name": "PreventDeviceMetadataFromNetwork",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "search-highlights",
+  "place": "privacy/search",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off search highlights",
+  "summary": "No more trending searches and pictures in the search box.",
+  "details": "Search still finds your apps and files.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsDynamicSearchBoxEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "EnableDynamicContentInWSB",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "cloud-search",
+  "place": "privacy/search",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't search your online accounts",
+  "summary": "Windows search stops including OneDrive, Outlook and work account results.",
+  "details": "Search stays on this PC.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsMSACloudSearchEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsAADCloudSearchEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "search-history",
+  "place": "privacy/search",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't keep search history",
+  "summary": "Windows stops remembering what you searched for on this PC.",
+  "details": "Past searches no longer appear as suggestions.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsDeviceSearchHistoryEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "clipboard-sync",
+  "place": "privacy/sync",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't sync the clipboard to other devices",
+  "summary": "What you copy stays on this PC instead of going to the cloud.",
+  "details": "Clipboard history (Win+V) still works locally.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "AllowCrossDeviceClipboard",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "settings-sync",
+  "place": "privacy/sync",
+  "category": "privacy",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Don't sync Windows settings",
+  "summary": "Themes, passwords and preferences stop syncing to your Microsoft account.",
+  "details": "A new PC won't pick up your settings automatically.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+    "name": "DisableSettingSync",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+    "name": "DisableSettingSyncUserOverride",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "find-my-device",
+  "place": "privacy/sync",
+  "category": "privacy",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Turn off Find my device",
+  "summary": "The PC stops reporting its location for Find my device.",
+  "details": "You can't locate the PC from your Microsoft account if it's lost.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+    "name": "AllowFindMyDevice",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "paint-ai",
+  "place": "privacy/ai",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off AI in Paint",
+  "summary": "Removes Cocreator, generative fill and Image Creator from Paint.",
+  "details": "Policy for the whole PC.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+    "name": "DisableCocreator",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+    "name": "DisableGenerativeFill",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+    "name": "DisableImageCreator",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "notepad-ai",
+  "place": "privacy/ai",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off AI in Notepad",
+  "summary": "Removes rewrite and summarise from Notepad.",
+  "details": "Policy for the whole PC.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\WindowsNotepad",
+    "name": "DisableAIFeatures",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-compose",
+  "place": "privacy/ai",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Edge's AI writing",
+  "summary": "Edge stops offering to write and rewrite text for you.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "ComposeInlineEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-copilot-page",
+  "place": "privacy/ai",
+  "category": "ai",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Stop Copilot reading pages in Edge",
+  "summary": "Copilot and the Discover pane can't read the page you have open.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "CopilotPageContext",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "CopilotCDPPageContext",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "DiscoverPageContextEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-diagnostic",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Edge: don't send usage data",
+  "summary": "Edge stops sending usage and crash data to Microsoft.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "DiagnosticData",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-personalization",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Edge: don't use browsing for ads and news",
+  "summary": "Edge stops sending browsing history for personalised ads, news and Microsoft services.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "PersonalizationReportingEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "SendSiteInfoToImproveServices",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-sidebar",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Edge: hide the sidebar",
+  "summary": "Removes the sidebar with Copilot, shopping and tools.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "HubsSidebarEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-shopping",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Edge: turn off the shopping assistant",
+  "summary": "Edge stops checking prices and coupons on shopping sites.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "EdgeShoppingAssistantEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "edge-background",
+  "place": "privacy/browsers",
+  "category": "background",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Edge: don't run in the background",
+  "summary": "Edge closes fully when you close it, and doesn't preload at start-up.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "BackgroundModeEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+    "name": "StartupBoostEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "chrome-metrics",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Chrome: don't send usage statistics",
+  "summary": "Chrome stops sending usage statistics, crash reports and feedback to Google.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "MetricsReportingEnabled",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "UserFeedbackAllowed",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "chrome-safebrowsing-reports",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Chrome: don't send page samples",
+  "summary": "Stops extended Safe Browsing reports. Standard Safe Browsing protection stays on.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "SafeBrowsingExtendedReportingEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "chrome-background",
+  "place": "privacy/browsers",
+  "category": "background",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Chrome: don't run in the background",
+  "summary": "Chrome closes fully when you close its windows.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Google\\Chrome",
+    "name": "BackgroundModeEnabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "firefox-telemetry",
+  "place": "privacy/browsers",
+  "category": "privacy",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Firefox: don't send usage data",
+  "summary": "Firefox stops sending telemetry and default-browser reports to Mozilla.",
+  "details": "Set as a browser policy, so the browser shows \"Managed by your organization\". Undo removes it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Mozilla\\Firefox",
+    "name": "DisableTelemetry",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Mozilla\\Firefox",
+    "name": "DisableDefaultBrowserAgent",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "feature",
+  "id": "feature-smb1protocol",
+  "feature": "SMB1Protocol",
+  "risk": "safe",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove SMB 1.0 file sharing",
+  "summary": "A 1990s file-sharing protocol with known security holes (WannaCry).",
+  "details": "Only very old network drives and printers need it."
+ },
+ {
+  "kind": "feature",
+  "id": "feature-printing-xpsservices-features",
+  "feature": "Printing-XPSServices-Features",
+  "risk": "safe",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove XPS document support",
+  "summary": "Microsoft's old alternative to PDF, with its viewer and printer.",
+  "details": "Rarely needed today."
+ },
+ {
+  "kind": "feature",
+  "id": "feature-workfolders-client",
+  "feature": "WorkFolders-Client",
+  "risk": "safe",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove Work Folders",
+  "summary": "A file sync client for company servers.",
+  "details": "Only used in managed offices."
+ },
+ {
+  "kind": "feature",
+  "id": "feature-telnetclient",
+  "feature": "TelnetClient",
+  "risk": "safe",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove the Telnet client",
+  "summary": "An old, unencrypted remote terminal.",
+  "details": "It's usually not installed; this keeps it that way."
+ },
+ {
+  "kind": "feature",
+  "id": "feature-windowsmediaplayer",
+  "feature": "WindowsMediaPlayer",
+  "risk": "moderate",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove Windows Media Player (legacy)",
+  "summary": "The old media player; Windows 11 has the new Media Player app.",
+  "details": "Some old programs use its components to play video."
+ },
+ {
+  "kind": "feature",
+  "id": "feature-printing-printtopdfservices-features",
+  "feature": "Printing-PrintToPDFServices-Features",
+  "risk": "moderate",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove Microsoft Print to PDF",
+  "summary": "The virtual printer that saves any document as a PDF.",
+  "details": "You lose 'Print to PDF' in every app."
+ },
+ {
+  "kind": "feature",
+  "id": "feature-internet-explorer-optional-amd64",
+  "feature": "Internet-Explorer-Optional-amd64",
+  "risk": "safe",
+  "place": "debloat/features",
+  "category": "background",
+  "impact": "low",
+  "title": "Remove Internet Explorer 11",
+  "summary": "The retired browser, kept for old company sites.",
+  "details": "Usually already gone on Windows 11."
+ },
+ {
+  "kind": "service",
+  "id": "edge-update",
+  "services": [
+   "edgeupdate",
+   "edgeupdatem"
+  ],
+  "start": 4,
+  "risk": "risky",
+  "place": "debloat/store",
+  "category": "services",
+  "impact": "low",
+  "title": "Stop Edge updating and reinstalling itself",
+  "summary": "Turns off Edge's update services.",
+  "details": "Edge also stops getting security fixes, and so does WebView2, which other apps use. Leave this alone unless you removed Edge.",
+  "group": true
+ },
+ {
+  "kind": "service",
+  "id": "svc-pcasvc",
+  "services": [
+   "PcaSvc"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Program Compatibility Assistant",
+  "summary": "Watches for old programs with known problems.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-dps",
+  "services": [
+   "DPS"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Diagnostic Policy Service",
+  "summary": "Detects problems for troubleshooters. They still run when opened.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wdiservicehost",
+  "services": [
+   "WdiServiceHost"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Diagnostic Service Host",
+  "summary": "Part of Windows' problem detection.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wdisystemhost",
+  "services": [
+   "WdiSystemHost"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Diagnostic System Host",
+  "summary": "Part of Windows' problem detection.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-printnotify",
+  "services": [
+   "PrintNotify"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Printer notifications",
+  "summary": "Pop-ups from printer drivers.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-qwave",
+  "services": [
+   "QWAVE"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Quality Windows Audio Video Experience",
+  "summary": "Network quality for media streaming at home.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-ssdpsrv",
+  "services": [
+   "SSDPSRV"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "SSDP discovery",
+  "summary": "Finds media servers and smart devices on the network.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-upnphost",
+  "services": [
+   "upnphost"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "UPnP device host",
+  "summary": "Lets this PC show up as a media device on the network.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-tabletinputservice",
+  "services": [
+   "TabletInputService"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Touch keyboard and handwriting",
+  "summary": "Needed for the touch keyboard and pen input.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-bthserv",
+  "services": [
+   "bthserv"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Bluetooth support",
+  "summary": "Starts when a Bluetooth device needs it.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "svc-wuauserv",
+  "services": [
+   "wuauserv"
+  ],
+  "start": 4,
+  "risk": "risky",
+  "category": "services",
+  "impact": "low",
+  "place": "services/individual",
+  "title": "Windows Update",
+  "summary": "Switching it off stops all updates, security fixes included.",
+  "details": "",
+  "recommended": "safe"
+ },
+ {
+  "kind": "service",
+  "id": "nvidia-telemetry",
+  "services": [
+   "NvTelemetryContainer"
+  ],
+  "start": 4,
+  "risk": "safe",
+  "place": "services/individual",
+  "category": "services",
+  "impact": "low",
+  "title": "NVIDIA telemetry container",
+  "summary": "Sends usage data to NVIDIA.",
+  "details": "Older NVIDIA drivers only.",
+  "group": true
+ },
+ {
+  "kind": "service",
+  "id": "nvidia-network",
+  "services": [
+   "NvNetworkService"
+  ],
+  "start": 3,
+  "risk": "safe",
+  "place": "services/individual",
+  "category": "services",
+  "impact": "low",
+  "title": "NVIDIA network service",
+  "summary": "Starts only when NVIDIA's app needs it.",
+  "details": "Older NVIDIA drivers only.",
+  "group": true
+ },
+ {
+  "kind": "service",
+  "id": "amd-external-events",
+  "services": [
+   "AMD External Events Utility"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "place": "services/individual",
+  "category": "services",
+  "impact": "low",
+  "title": "AMD External Events Utility",
+  "summary": "Handles some display events and hotkeys for Radeon.",
+  "details": "FreeSync or display hotkeys can stop working on some setups; undo if they do.",
+  "group": true
+ },
+ {
+  "kind": "service",
+  "id": "amd-crash-defender",
+  "services": [
+   "amdfendr",
+   "amdfendrsr"
+  ],
+  "start": 3,
+  "risk": "moderate",
+  "place": "services/individual",
+  "category": "services",
+  "impact": "low",
+  "title": "AMD Crash Defender",
+  "summary": "Recovers the Radeon driver after a crash.",
+  "details": "Without it a driver crash may need a restart to recover.",
+  "group": true
+ },
+ {
+  "kind": "power",
+  "id": "core-parking",
+  "subgroup": "54533251-82be-4824-96c1-47b60b740d00",
+  "setting": "0cc5b647-c1df-4637-891a-dec35c318583",
+  "ac": 100,
+  "risk": "moderate",
+  "place": "speed/power",
+  "category": "power",
+  "impact": "low",
+  "title": "Keep all CPU cores awake",
+  "summary": "Turns off core parking, so idle cores are ready at once.",
+  "details": "Can smooth out frame times on some CPUs. Uses more power at idle, so it's for desktops."
+ },
+ {
+  "kind": "power",
+  "id": "pcie-aspm",
+  "subgroup": "501a4d13-42af-4429-9fd1-a8218c268e20",
+  "setting": "ee12f906-d277-404b-b6da-e5fa1a576df5",
+  "ac": 0,
+  "risk": "moderate",
+  "place": "speed/power",
+  "category": "power",
+  "impact": "low",
+  "title": "Turn off PCIe link power saving",
+  "summary": "The graphics card's and drives' connections don't drop into power saving.",
+  "details": "Can help with stutter after idle on some PCs. Uses a little more power."
+ },
+ {
+  "kind": "registry",
+  "id": "power-attributes",
+  "place": "speed/power",
+  "category": "power",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Show hidden power plan settings",
+  "summary": "Adds processor boost mode and core parking to Power Options.",
+  "details": "Only shows the settings; it doesn't change them.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\be337238-0d82-4146-a960-4f3749d470c7",
+    "name": "Attributes",
+    "kind": "dword",
+    "value": 2
+   },
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583",
+    "name": "Attributes",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "paging-executive",
+  "place": "speed/cpu",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Keep drivers and system code in RAM",
+  "summary": "Windows doesn't page the kernel and drivers out to disk.",
+  "details": "Only helps when memory runs low. Doesn't turn off the page file.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "name": "DisablePagingExecutive",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "fault-tolerant-heap",
+  "place": "speed/cpu",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Turn off the fault tolerant heap",
+  "summary": "Windows stops slowing down programs that crashed before.",
+  "details": "A program that crashes often may crash more without it.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\FTH",
+    "name": "Enabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "global-timer",
+  "place": "speed/cpu",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Let games set a fine timer for the whole PC",
+  "summary": "A game's high-resolution timer request applies everywhere again, as on Windows 10.",
+  "details": "Can make frame pacing steadier in some games. Uses a little more power.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+    "name": "GlobalTimerResolutionRequests",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "restart": true,
+  "notApplicable": {
+   "minBuild": 22000,
+   "note": "Windows 10 already works this way."
+  }
+ },
+ {
+  "kind": "registry",
+  "id": "mpo-off",
+  "place": "speed/graphics",
+  "category": "graphics",
+  "risk": "moderate",
+  "impact": "medium",
+  "title": "Turn off multi-plane overlay (MPO)",
+  "summary": "Can fix flicker and stutter on some graphics card and monitor combinations.",
+  "details": "Recent Windows 11 versions may ignore it. Undo if anything looks worse.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\Dwm",
+    "name": "OverlayTestMode",
+    "kind": "dword",
+    "value": 5
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "dlss-indicator",
+  "place": "speed/graphics",
+  "category": "graphics",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Show the DLSS indicator",
+  "summary": "NVIDIA's small label shows in games that use DLSS, and which mode.",
+  "details": "For checking only; it doesn't change performance.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\NVIDIA Corporation\\Global\\NGXCore",
+    "name": "ShowDlssIndicator",
+    "kind": "dword",
+    "value": 1024
+   }
+  ],
+  "notApplicable": {
+   "needs": "nvidia",
+   "note": "Only for NVIDIA graphics."
+  }
+ },
+ {
+  "kind": "boot",
+  "id": "dynamic-tick",
+  "setting": "disabledynamictick",
+  "value": "Yes",
+  "default": "No",
+  "risk": "risky",
+  "place": "speed/graphics",
+  "category": "performance",
+  "impact": "low",
+  "title": "Turn off the dynamic timer tick",
+  "summary": "The system timer ticks steadily instead of pausing when idle.",
+  "details": "Some players report steadier frame times. Uses more power and can make laptops run hotter."
+ },
+ {
+  "kind": "registry",
+  "id": "sticky-keys",
+  "place": "speed/input",
+  "category": "input",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Turn off Sticky Keys shortcuts",
+  "summary": "Pressing Shift five times no longer pops up Sticky Keys in the middle of a game.",
+  "details": "The accessibility features stay available in Settings. Takes effect after signing out and in.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Accessibility\\StickyKeys",
+    "name": "Flags",
+    "kind": "string",
+    "value": "506"
+   },
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Accessibility\\ToggleKeys",
+    "name": "Flags",
+    "kind": "string",
+    "value": "58"
+   },
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Accessibility\\Keyboard Response",
+    "name": "Flags",
+    "kind": "string",
+    "value": "122"
+   }
+  ],
+  "recommended": "always",
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "input-queue",
+  "place": "speed/input",
+  "category": "input",
+  "risk": "risky",
+  "impact": "low",
+  "title": "Smaller mouse and keyboard input queues",
+  "summary": "Input events pass through a shorter queue.",
+  "details": "Too small a queue can drop inputs on very fast mice. Undo if the cursor skips.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters",
+    "name": "MouseDataQueueSize",
+    "kind": "dword",
+    "value": 50
+   },
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters",
+    "name": "KeyboardDataQueueSize",
+    "kind": "dword",
+    "value": 50
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "prefer-ipv4",
+  "place": "speed/network",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Prefer IPv4 and turn off IPv6 tunnels",
+  "summary": "Windows connects over IPv4 first and stops using Teredo and other IPv6 tunnels.",
+  "details": "Can help when a game or server has a poor IPv6 route. IPv6 itself keeps working.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters",
+    "name": "DisabledComponents",
+    "kind": "dword",
+    "value": 33
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "media-sense",
+  "place": "speed/network",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Ignore brief network drops",
+  "summary": "Windows keeps the connection when the cable or Wi-Fi link drops for a moment.",
+  "details": "Avoids a full disconnect and reconnect on a flaky link.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+    "name": "DisableDHCPMediaSense",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "tasks",
+  "id": "maintenance-tasks",
+  "tasks": [
+   "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+   "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+   "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+   "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+   "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+   "\\Microsoft\\Windows\\Maintenance\\WinSAT",
+   "\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+   "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+   "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
+   "\\Microsoft\\Windows\\Maps\\MapsUpdateTask",
+   "\\Microsoft\\Windows\\Maps\\MapsToastTask"
+  ],
+  "risk": "moderate",
+  "place": "speed/policies",
+  "category": "background",
+  "impact": "low",
+  "title": "Turn off background data-collection tasks",
+  "summary": "Stops 11 scheduled tasks that collect usage data and run assessments in the background.",
+  "details": "Compatibility appraiser, customer experience, disk diagnostics, WinSAT, error report upload, feedback and maps. Windows Update and other maintenance keep running."
+ },
+ {
+  "kind": "registry",
+  "id": "no-auto-reboot",
+  "place": "speed/policies",
+  "category": "background",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Don't restart for updates while you're signed in",
+  "summary": "Windows waits for you to restart instead of doing it in the middle of a session.",
+  "details": "Updates still install; you just choose when to restart. Microsoft says active hours are the supported way, so this may not always hold.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+    "name": "NoAutoRebootWithLoggedOnUsers",
+    "kind": "dword",
+    "value": 1
+   }
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry",
+  "id": "wu-drivers",
+  "place": "speed/policies",
+  "category": "background",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Don't let Windows Update replace drivers",
+  "summary": "Windows Update stops installing drivers, so your graphics driver stays the one you chose.",
+  "details": "You need to update every device's driver yourself.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "ExcludeWUDriversInQualityUpdate",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "driver-searching",
+  "place": "speed/policies",
+  "category": "background",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Don't download drivers for new devices",
+  "summary": "Windows stops looking online for drivers when you plug in a device.",
+  "details": "New devices only get the drivers already on the PC.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching",
+    "name": "SearchOrderConfig",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "wu-auto-download",
+  "place": "speed/policies",
+  "category": "background",
+  "risk": "risky",
+  "impact": "medium",
+  "title": "Turn off automatic Windows updates",
+  "summary": "Windows stops downloading and installing updates by itself.",
+  "details": "Security fixes stop too, until you update by hand in Settings. Only for short periods, like a tournament.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+    "name": "NoAutoUpdate",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "no-lock-screen",
+  "place": "speed/policies",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Skip the lock screen",
+  "summary": "Goes straight to sign-in when the PC wakes.",
+  "details": "You still sign in as usual.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
+    "name": "NoLockScreen",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "ntfs-tweaks",
+  "place": "speed/policies",
+  "category": "performance",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Fewer disk writes on NTFS",
+  "summary": "Stops creating old 8.3 short names and updating 'last opened' times.",
+  "details": "A few very old programs use 8.3 names. Takes effect after a restart.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+    "name": "NtfsDisable8dot3NameCreation",
+    "kind": "dword",
+    "value": 1
+   },
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+    "name": "NtfsDisableLastAccessUpdate",
+    "kind": "dword",
+    "value": 2147483649
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "ntfs-memory",
+  "place": "speed/policies",
+  "category": "performance",
+  "risk": "moderate",
+  "impact": "low",
+  "title": "Let NTFS use more memory for caching",
+  "summary": "The file system keeps more file details in RAM.",
+  "details": "Helps with many small files (game installs, mods). Uses a little more RAM.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+    "name": "NtfsMemoryUsage",
+    "kind": "dword",
+    "value": 2
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "multi-select",
+  "place": "speed/policies",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Open more than 15 files at once",
+  "summary": "File Explorer shows 'Open' for big selections instead of hiding it.",
+  "details": "Raises the limit for opening many selected files from 15 to 500.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+    "name": "MultipleInvokePromptMinimum",
+    "kind": "dword",
+    "value": 500
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "spectre-off",
+  "place": "system/security",
+  "category": "performance",
+  "risk": "risky",
+  "impact": "medium",
+  "title": "Turn off Spectre and Meltdown protections",
+  "summary": "Can give back a few percent of CPU performance on older processors.",
+  "details": "Removes protections Microsoft recommends keeping: websites and programs could read memory they shouldn't. Newer CPUs gain little.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "name": "FeatureSettingsOverride",
+    "kind": "dword",
+    "value": 3
+   },
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "name": "FeatureSettingsOverrideMask",
+    "kind": "dword",
+    "value": 3
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "vbs-off",
+  "place": "system/security",
+  "category": "performance",
+  "risk": "risky",
+  "impact": "medium",
+  "title": "Turn off virtualisation-based security",
+  "summary": "Turns off VBS and Memory integrity, which can cost a few percent in games.",
+  "details": "Windows loses protection against malicious drivers. Some anti-cheats (such as Valorant's and FACEIT's) want it on. Windows Security may show a warning.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\DeviceGuard",
+    "name": "EnableVirtualizationBasedSecurity",
+    "kind": "dword",
+    "value": 0
+   },
+   {
+    "hive": "lm",
+    "path": "SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity",
+    "name": "Enabled",
+    "kind": "dword",
+    "value": 0
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "boot",
+  "id": "hypervisor-off",
+  "setting": "hypervisorlaunchtype",
+  "value": "Off",
+  "default": "Auto",
+  "risk": "risky",
+  "place": "system/security",
+  "category": "performance",
+  "impact": "low",
+  "title": "Turn off the Hyper-V hypervisor",
+  "summary": "Windows starts without the hypervisor, which some games and emulators prefer.",
+  "details": "WSL 2, Docker, Windows Sandbox, Android emulators and virtualisation-based security stop working until you undo it."
+ },
+ {
+  "kind": "boot",
+  "id": "legacy-boot-menu",
+  "setting": "bootmenupolicy",
+  "value": "Legacy",
+  "default": "Standard",
+  "risk": "moderate",
+  "place": "system/security",
+  "category": "performance",
+  "impact": "low",
+  "title": "Classic F8 boot menu",
+  "summary": "Press F8 at start-up for Safe mode and recovery options.",
+  "details": "Start-up waits a moment for the key."
+ },
+ {
+  "kind": "boot",
+  "id": "boot-log",
+  "setting": "bootlog",
+  "value": "Yes",
+  "default": "No",
+  "risk": "safe",
+  "place": "system/security",
+  "category": "performance",
+  "impact": "low",
+  "title": "Keep a boot log",
+  "summary": "Windows writes which drivers loaded at start-up to ntbtlog.txt.",
+  "details": "For troubleshooting a slow or failing start-up."
+ },
+ {
+  "kind": "registry",
+  "id": "verbose-status",
+  "place": "system/security",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Show what Windows is doing at start and shut down",
+  "summary": "Detailed messages instead of 'Please wait'.",
+  "details": "Helps see what's slowing start-up or shut-down.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+    "name": "VerboseStatus",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "visual-effects",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Visual effects for best performance",
+  "summary": "Turns off shadows, fades and smooth animations across Windows.",
+  "details": "The same as 'Adjust for best performance' in System Properties. Windows looks plainer.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+    "name": "VisualFXSetting",
+    "kind": "dword",
+    "value": 2
+   }
+  ],
+  "restart": true
+ },
+ {
+  "kind": "registry",
+  "id": "shortcut-suffix",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "No '- Shortcut' on new shortcuts",
+  "summary": "New shortcuts keep the plain name.",
+  "details": "Only affects shortcuts made from now on.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\NamingTemplates",
+    "name": "ShortcutNameTemplate",
+    "kind": "string",
+    "value": "%s.lnk"
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "wallpaper-quality",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Full-quality wallpaper",
+  "summary": "Windows stops compressing your wallpaper picture.",
+  "details": "Set the wallpaper again to see the difference.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Control Panel\\Desktop",
+    "name": "JPEGImportQuality",
+    "kind": "dword",
+    "value": 100
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "snap-flyout",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "No snap layouts when hovering",
+  "summary": "Hovering the maximise button no longer pops up snap layouts.",
+  "details": "Win+Z still shows them.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "EnableSnapAssistFlyout",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "logon-blur",
+  "place": "system/explorer",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Clear sign-in background",
+  "summary": "The sign-in screen shows your picture without the blur.",
+  "details": "Policy for the whole PC.",
+  "settings": [
+   {
+    "hive": "lm",
+    "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "DisableAcrylicBackgroundOnLogon",
+    "kind": "dword",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "kind": "registry",
+  "id": "taskbar-chat",
+  "place": "system/desktop",
+  "category": "visual",
+  "risk": "safe",
+  "impact": "low",
+  "title": "Hide Chat on the taskbar",
+  "summary": "Removes the Teams chat button (Windows 11 22H2 and earlier).",
+  "details": "Newer Windows versions no longer have it.",
+  "settings": [
+   {
+    "hive": "cu",
+    "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarMn",
+    "kind": "dword",
+    "value": 0
+   }
+  ]
+ }
+]

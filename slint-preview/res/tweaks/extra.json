@@ -1,0 +1,109 @@
+[
+ {
+  "kind": "registry", "id": "game-mode", "place": "speed/graphics", "category": "gaming", "risk": "safe", "impact": "medium",
+  "title": "Turn on Game Mode",
+  "summary": "Windows pauses updates and gives the game priority while you play.",
+  "details": "Game Mode stops Windows Update from installing drivers or restarting during play and gives the game process priority for CPU and GPU time. It's on by default; some \"tuning\" guides turn it off.",
+  "settings": [{"hive": "cu", "path": "Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "kind": "dword", "value": 1}],
+  "appliedIfMissing": true, "recommended": "always"
+ },
+ {
+  "kind": "registry", "id": "game-dvr", "place": "speed/graphics", "category": "gaming", "risk": "safe", "impact": "medium",
+  "title": "Turn off background recording (Game DVR)",
+  "summary": "Stops Xbox Game Bar from constantly recording the last minutes of gameplay.",
+  "details": "Background recording keeps a video buffer of your gameplay, which costs GPU encoder time and some FPS. Game Bar's widgets keep working; recording a clip with Win+Alt+G won't work until you undo this.",
+  "settings": [
+   {"hive": "cu", "path": "System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "dword", "value": 0},
+   {"hive": "cu", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "kind": "dword", "value": 0}
+  ],
+  "revertDefaults": [
+   {"hive": "cu", "path": "System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "dword", "value": 1},
+   {"hive": "cu", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "kind": "dword", "value": 1}
+  ],
+  "recommended": "always"
+ },
+ {
+  "kind": "registry", "id": "hags", "place": "speed/graphics", "category": "graphics", "risk": "safe", "impact": "medium", "restart": true,
+  "title": "Turn on hardware-accelerated GPU scheduling",
+  "summary": "Lets the graphics card manage its own memory queue. Required for DLSS Frame Generation.",
+  "details": "With hardware-accelerated GPU scheduling the GPU schedules its own work, which can lower latency slightly. NVIDIA's DLSS Frame Generation needs it. On older or integrated GPUs the effect is small either way. Takes effect after a restart.",
+  "settings": [{"hive": "lm", "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "HwSchMode", "kind": "dword", "value": 2}],
+  "revertDefaults": [{"hive": "lm", "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "HwSchMode", "kind": "dword", "value": 1}],
+  "notApplicable": {"minBuild": 19041, "note": "Needs Windows 10 version 2004 or newer.", "needs": "dedicated-gpu", "needsNote": "Only useful with a dedicated graphics card."},
+  "recommended": "rtx40"
+ },
+ {
+  "kind": "registry", "id": "background-apps", "place": "privacy/telemetry", "category": "background", "risk": "safe", "impact": "low",
+  "title": "Stop Store apps running in the background",
+  "summary": "Windows 10: keeps Microsoft Store apps from running when you're not using them.",
+  "details": "Saves a little CPU and RAM on Windows 10. Store apps you use for notifications (Mail, Calendar, Phone Link) won't update in the background until you undo this.",
+  "settings": [{"hive": "cu", "path": "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "kind": "dword", "value": 1}],
+  "notApplicable": {"needs": "windows10", "needsNote": "Windows 11 manages this per app in Settings, Apps."},
+  "recommended": "lowram"
+ },
+ {
+  "kind": "registry", "id": "mouse-accel", "place": "speed/input", "category": "input", "risk": "safe", "impact": "low",
+  "title": "Turn off mouse acceleration (Enhance pointer precision)",
+  "summary": "Makes the pointer move the same distance for the same hand movement.",
+  "details": "With acceleration, fast flicks move further than slow ones, which hurts aim in games that use the Windows pointer. Most modern games read the mouse directly and ignore this, so it mainly affects the desktop and older games. A matter of preference.",
+  "settings": [
+   {"hive": "cu", "path": "Control Panel\\Mouse", "name": "MouseSpeed", "kind": "string", "value": "0"},
+   {"hive": "cu", "path": "Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "string", "value": "0"},
+   {"hive": "cu", "path": "Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "string", "value": "0"}
+  ],
+  "revertDefaults": [
+   {"hive": "cu", "path": "Control Panel\\Mouse", "name": "MouseSpeed", "kind": "string", "value": "1"},
+   {"hive": "cu", "path": "Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "string", "value": "6"},
+   {"hive": "cu", "path": "Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "string", "value": "10"}
+  ],
+  "afterChange": "mouse"
+ },
+ {
+  "kind": "dx-pref", "id": "windowed-optimizations", "place": "speed/graphics", "category": "graphics", "risk": "safe", "impact": "medium",
+  "title": "Turn on optimizations for windowed games",
+  "summary": "Borderless and windowed DirectX 10/11 games get lower latency and support for VRR.",
+  "details": "Windows 11 can present older windowed games with the faster \"flip\" model, which lowers input lag and enables G-Sync/FreeSync and Auto HDR in borderless mode. Same as Settings, Display, Graphics, Optimizations for windowed games.",
+  "notApplicable": {"minBuild": 22621, "note": "Needs Windows 11 version 22H2 or newer."},
+  "recommended": "always"
+ },
+ {
+  "kind": "power-plan", "id": "power-plan", "place": "speed/power", "category": "power", "risk": "safe", "impact": "medium",
+  "title": "Use the High performance power plan",
+  "summary": "Keeps CPU cores awake and clocks high instead of saving power.",
+  "details": "Balanced lets the CPU park cores and drop clocks between bursts, which can cause small hitches in games. High performance uses more power at idle. On laptops Revka doesn't recommend this permanently: Game Boost switches only while a game runs.",
+  "recommended": "desktop"
+ },
+ {
+  "kind": "display-refresh", "id": "display-refresh", "place": "speed/graphics", "category": "display", "risk": "safe", "impact": "high",
+  "title": "Run displays at their highest refresh rate",
+  "summary": "Screens are often left at 60 Hz even when they support 120, 144 Hz or more.",
+  "details": "Windows doesn't always pick a monitor's fastest mode, especially after driver updates or with new cables. Revka switches each display to the highest refresh rate available at its current resolution. If a screen goes black, use Undo.",
+  "recommended": "always"
+ },
+ {
+  "kind": "hibernation", "id": "hibernation", "place": "speed/power", "category": "power", "risk": "moderate", "impact": "low",
+  "title": "Turn off hibernation",
+  "summary": "Frees the hibernation file (as big as a good share of your RAM) and turns off fast startup.",
+  "details": "Sleep still works. Laptops lose the hibernate option that saves the battery when it runs low, so this isn't suggested there."
+ },
+ {
+  "kind": "onedrive", "id": "onedrive", "place": "debloat/store", "category": "background", "risk": "moderate", "impact": "low",
+  "title": "Uninstall OneDrive",
+  "summary": "Removes the OneDrive app. Your files in the cloud and in the OneDrive folder stay.",
+  "details": "Files stop syncing between this PC and OneDrive. Undo installs OneDrive again from the copy Windows keeps, if it's there; otherwise get it from microsoft.com."
+ },
+ {
+  "kind": "registry", "id": "nagle", "place": "speed/network", "category": "performance", "risk": "moderate", "impact": "low", "restart": true,
+  "title": "Send small network packets at once (Nagle off)",
+  "summary": "TCP stops batching small packets, which can lower delay in games that use TCP.",
+  "details": "Sets TcpAckFrequency and TCPNoDelay on each network adapter. Most online games use UDP, which this doesn't touch, so many games see no change.",
+  "dynamic": "nagle"
+ },
+ {
+  "kind": "registry", "id": "gpu-msi", "place": "speed/input", "category": "graphics", "risk": "risky", "impact": "medium", "restart": true,
+  "title": "Message-signalled interrupts for the graphics card",
+  "summary": "The graphics card signals the CPU directly instead of on a shared interrupt line.",
+  "details": "Can lower latency and stutter on some PCs. Most modern drivers turn it on already. If the screen goes black or the PC won't start, start in Safe mode and undo it in Revka.",
+  "dynamic": "gpu-msi"
+ }
+]
