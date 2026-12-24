@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/version-1.0.0-f97316" alt="Version 1.0.0">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64)-0078d4" alt="Windows 10 and 11, x64">
   <img src="https://img.shields.io/badge/made%20with-Rust%20%2B%20Slint-b7410e" alt="Made with Rust and Slint">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-22c55e" alt="MIT licence"></a>
 </p>
 
 <p align="center">
@@ -197,3 +198,7 @@ Written in Rust with [Slint](https://slint.dev) using its software renderer by d
 ## Thanks
 
 [Slint](https://slint.dev) (royalty-free licence) for the window, [Lucide](https://lucide.dev) icons (ISC), [rustyfiles](https://github.com/gelenmedya/rustyfiles) for the Solid look (MIT), LibreHardwareMonitor's PawnIO modules for sensors (LGPL-2.1), [Intel PresentMon](https://github.com/GameTechDev/PresentMon) for frame rates (MIT), [HeadsetControl](https://github.com/Sapd/HeadsetControl) for headset batteries (GPL-3.0, shipped unchanged as its own program), Chris Titus Tech's WinUtil and Raphire's Win11Debloat (both MIT) for many tweaks, and Zheer Khalid's SnapForge for the Replay approach (MIT).
+
+## Licence
+
+Revka is free software under the [MIT licence](LICENSE). The tools and lists it includes keep their own licences, listed above and next to each in the `tools` folder.

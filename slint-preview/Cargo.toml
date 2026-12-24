@@ -2,6 +2,7 @@
 name = "revka"
 version = "1.0.0"
 description = "Revka: a free gaming companion for Windows"
+license = "MIT"
 edition = "2021"
 publish = false
 
