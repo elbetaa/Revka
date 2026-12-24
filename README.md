@@ -16,7 +16,7 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>~27 MB</h3>of memory in the tray while nothing is recording (about 120 MB while instant replay records a game)</td>
+<td align="center" width="25%"><h3>37 MB</h3>of memory while recording CS2 with the recording on the disk; 332 MB keeping 5 minutes in memory. Medal: 600 MB (<a href="#revka-vs-medal">the test</a>)</td>
 <td align="center" width="25%"><h3>0 %</h3>graphics card for its window and overlay: both are drawn on the CPU (the window can use the GPU instead, in Settings › Rendering)</td>
 <td align="center" width="25%"><h3>10 MB</h3>download, no installer: Revka.exe and a small tools folder (<a href="#whats-in-the-download">what's in it</a>)</td>
 <td align="center" width="25%"><h3>0</h3>accounts, ads or telemetry</td>
