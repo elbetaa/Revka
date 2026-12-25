@@ -1,1 +1,6 @@
-HeadsetControl is a separate open-source project, shipped unmodified with Gamekit. Source code: https://github.com/Sapd/HeadsetControl
+HeadsetControl 4.3.0 is a separate open-source program by Sapd and its contributors, shipped
+unmodified with Revka, under the GNU General Public License version 3 (HeadsetControl-LICENSE.txt).
+
+Source code of this exact version:
+https://github.com/Sapd/HeadsetControl/tree/4.3.0
+https://github.com/Sapd/HeadsetControl/archive/refs/tags/4.3.0.zip

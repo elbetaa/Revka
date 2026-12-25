@@ -44,6 +44,7 @@ jobs:
           Copy-Item -Recurse tools out/Revka/tools
           Copy-Item res/tweaks/CREDITS.md out/Revka/tools/TWEAK-CREDITS.md
           Copy-Item ../LICENSE out/Revka/LICENSE.txt
+          Copy-Item ../THIRD-PARTY-NOTICES.txt out/Revka/THIRD-PARTY-NOTICES.txt
           Compress-Archive -Path out/Revka -DestinationPath "out/Revka-$version-win64.zip"
           "VERSION=$version" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           "Revka.exe: {0:N1} MB" -f ((Get-Item out/Revka.exe).Length / 1MB) | Tee-Object -Append $env:GITHUB_STEP_SUMMARY

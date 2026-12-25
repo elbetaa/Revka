@@ -88,7 +88,7 @@ Every change Revka made, with when and why, and a button to put it back, one at 
 
 ## Revka vs Medal
 
-Both apps recorded the same game at the same time with the same settings: Counter-Strike 2 (a practice deathmatch on Dust II), H.265 on the graphics card's encoder, 1080p, 60 fps (variable), 10 Mbps, keeping the last 5 minutes. The NVIDIA driver confirmed both were encoding H.265 at 1920×1080 and 60 fps, and a 5-minute Revka clip from the test came out at 9.8 Mbps. The PC was a laptop with an RTX 5070 Laptop GPU and 32 CPU threads. We ran it twice: once keeping Revka's recording in memory, as Medal does, and once on the disk (Revka's default). Each run is the average of 2 minutes, measured once both 5-minute buffers were full, with the comparison tool in [`dev/compare`](dev/compare):
+Tested on 23 December 2026 with the version of Medal current that day. Both apps recorded the same game at the same time with the same settings: Counter-Strike 2 (a practice deathmatch on Dust II), H.265 on the graphics card's encoder, 1080p, 60 fps (variable), 10 Mbps, keeping the last 5 minutes. The NVIDIA driver confirmed both were encoding H.265 at 1920×1080 and 60 fps, and a 5-minute Revka clip from the test came out at 9.8 Mbps. The PC was a laptop with an RTX 5070 Laptop GPU and 32 CPU threads. We ran it twice: once keeping Revka's recording in memory, as Medal does, and once on the disk (Revka's default). Each run is the average of 2 minutes, measured once both 5-minute buffers were full, with the comparison tool in [`dev/compare`](dev/compare):
 
 | | Revka, in memory | Revka, on the disk | Medal |
 |---|---:|---:|---:|
@@ -152,7 +152,8 @@ The zip is about 10 MB and unzips to about 22 MB. Nothing is installed: Revka ru
 | `Revka.exe` | 19 MB | The whole app: every page, the overlay, Game Boost, Replay and the tweaks. |
 | `tools\PresentMon.exe` | 1 MB | Intel's frame-time reader, used for the overlay's FPS only when Revka's own reader can't start. |
 | `tools\HeadsetControl\headsetcontrol.exe` | 1.4 MB | Reads the battery of SteelSeries, Logitech, Corsair and other headsets that don't report it to Windows. |
-| `tools\*-LICENSE.txt`, `HeadsetControl-SOURCE.txt`, `TWEAK-CREDITS.md` | small | Licences and credits for the two tools and the tweak lists. |
+| `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` | small | Revka's licence, and the licences of everything built into it. |
+| `tools\*-LICENSE.txt`, `HeadsetControl-SOURCE.txt`, `TWEAK-CREDITS.md` | small | Licences, source links and credits for the two tools and the tweak lists. |
 
 Revka works without the `tools` folder; you'd only lose the FPS fallback and those headset batteries. When Revka updates itself, it replaces `Revka.exe` only.
 
@@ -197,8 +198,10 @@ Written in Rust with [Slint](https://slint.dev) using its software renderer by d
 
 ## Thanks
 
-[Slint](https://slint.dev) (royalty-free licence) for the window, [Lucide](https://lucide.dev) icons (ISC), [rustyfiles](https://github.com/gelenmedya/rustyfiles) for the Solid look (MIT), LibreHardwareMonitor's PawnIO modules for sensors (LGPL-2.1), [Intel PresentMon](https://github.com/GameTechDev/PresentMon) for frame rates (MIT), [HeadsetControl](https://github.com/Sapd/HeadsetControl) for headset batteries (GPL-3.0, shipped unchanged as its own program), Chris Titus Tech's WinUtil and Raphire's Win11Debloat (both MIT) for many tweaks, and Zheer Khalid's SnapForge for the Replay approach (MIT).
+[Slint](https://slint.dev) (royalty-free licence) for the window, [Lucide](https://lucide.dev) icons (ISC), [rustyfiles](https://github.com/gelenmedya/rustyfiles) for the Solid look (MIT), [PawnIO](https://github.com/namazso/PawnIO.Modules)'s signed modules for sensors (LGPL-2.1), [Intel PresentMon](https://github.com/GameTechDev/PresentMon) for frame rates (MIT), [HeadsetControl](https://github.com/Sapd/HeadsetControl) for headset batteries (GPL-3.0, shipped unchanged as its own program), Chris Titus Tech's WinUtil and Raphire's Win11Debloat (both MIT) for many tweaks, and Zheer Khalid's SnapForge for the Replay approach (MIT).
 
 ## Licence
 
-Revka is free software under the [MIT licence](LICENSE). The tools and lists it includes keep their own licences, listed above and next to each in the `tools` folder.
+Revka is free software under the [MIT licence](LICENSE). What it includes keeps its own licence: the full texts are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) (in the download too), and next to each program in the `tools` folder.
+
+Revka isn't affiliated with or endorsed by any company named on this page. Medal, NVIDIA, AMD, Intel, Counter-Strike 2, Logitech, Razer, PlayStation, Xbox and the other product names are trademarks of their owners, used here only to say what Revka works with or was compared with.

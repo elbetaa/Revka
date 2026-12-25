@@ -13,7 +13,7 @@ use windows::{
     Win32::System::IO::DeviceIoControl,
 };
 
-/// The modules Revka carries (LibreHardwareMonitor's signed builds, LGPL-2.1: res/pawnio/COPYING).
+/// The modules Revka carries (PawnIO.Modules 0.2.11, signed builds by namazso, LGPL-2.1: res/pawnio/COPYING).
 pub mod modules {
     pub const INTEL_MSR: &[u8] = include_bytes!("../../res/pawnio/IntelMSR.bin");
     pub const AMD_FAMILY_17: &[u8] = include_bytes!("../../res/pawnio/AMDFamily17.bin");

@@ -1,5 +1,5 @@
-PresentMon is a separate open-source project by Intel, shipped unmodified with Gamekit.
-Source code: https://github.com/GameTechDev/PresentMon
+PresentMon 2.6.1 is a separate open-source program by Intel, shipped unmodified with Revka.
+Source code: https://github.com/GameTechDev/PresentMon/tree/v2.6.1
 
 MIT License
 
