@@ -306,6 +306,14 @@ fn test_if_asked() {
         focus_strip(Path::new(clip.trim()), &out.join("clip-pictures.png"));
         return;
     }
+    // "player <clip>": the player check alone (see player_test), on that clip.
+    if let Some(clip) = words.trim().strip_prefix("player ") {
+        let out = dir.join("shots");
+        let _ = std::fs::create_dir_all(&out);
+        *LOG_TO.lock().unwrap() = Some(out.join("replay.log"));
+        player_test(Path::new(clip.trim()));
+        return;
+    }
     // "sweep": every resolution, frame rate, codec and encoder in turn (see sweep()).
     if words.contains("sweep") {
         sweep(&dir, words.contains("av1"));
@@ -337,7 +345,9 @@ fn test_if_asked() {
     }
     // A 6 s clip from 10 s of recording (checks the trimming), then made smaller.
     c.seconds = 6;
-    c.separate_tracks = false;
+    // "separate": sound kept in separate tracks too (and a trim with the mix made again from them).
+    let separate = words.contains("separate");
+    c.separate_tracks = separate;
     user_test(&c);
     crate::overlay::SHOW_FOR_TEST.store(false, Ordering::Relaxed);
     log(&format!("test: {}", status().test));
@@ -350,6 +360,13 @@ fn test_if_asked() {
         let _ = std::fs::remove_file(&t);
         let r = trim(&p, &t, 2.0, 5.0, None, false);
         log(&format!("test: trim 2–5 s: {r:?}, {:.2} s", super::library::duration(&t).unwrap_or(0.0)));
+        if separate {
+            let t = out.join("remix-test.mp4");
+            let _ = std::fs::remove_file(&t);
+            let r = trim(&p, &t, 0.0, 6.0, Some(&[1.0, 0.5]), false);
+            log(&format!("test: trim with the mix made again: {r:?}, {:.2} s", super::library::duration(&t).unwrap_or(0.0)));
+            player_test(&p);
+        }
         for level in [0u32, 1] {
             let o = super::compress::clip(&p, level, true, None, &|| false, &|_| {});
             log(&format!("test: compress level {level}: {}", match o {
@@ -790,6 +807,10 @@ struct Seg {
     /// When it starts and ends, on the session's clock (100 ns units).
     start: i64,
     end: i64,
+    /// Where its sound starts (from `start`) and how much went in (100 ns units), for the join:
+    /// a piece's sound decodes as starting at 0 and is padded to whole AAC frames at its end.
+    /// None for a clip already saved (trimmed as it is).
+    sound: Option<(i64, i64)>,
 }
 
 impl Seg {
@@ -1575,6 +1596,10 @@ struct Writer {
     frames: std::cell::Cell<u32>,
     sound: std::cell::Cell<i64>,
     sound_errors: std::cell::Cell<u32>,
+    /// When its first sound sample is, from `start`.
+    sound_first: std::cell::Cell<Option<i64>>,
+    /// How much sound past its end it got (see SOUND_OVERLAP).
+    overlap: std::cell::Cell<i64>,
 }
 
 unsafe impl Send for Writer {}
@@ -1652,7 +1677,7 @@ impl Writer {
                 });
                 log(&format!("video encoder: {}", name.unwrap_or_else(|| "unknown".into())));
             }
-            Ok(Writer { w, path, mem, video, audio, start: -1, end: -1, frames: Default::default(), sound: Default::default(), sound_errors: Default::default() })
+            Ok(Writer { w, path, mem, video, audio, start: -1, end: -1, frames: Default::default(), sound: Default::default(), sound_errors: Default::default(), sound_first: Default::default(), overlap: Default::default() })
         }
     }
 
@@ -1714,6 +1739,9 @@ impl Writer {
             match self.w.WriteSample(idx, &s) {
                 Ok(()) => {
                     if track == 0 {
+                        if self.sound_first.get().is_none() {
+                            self.sound_first.set(Some(t - self.start));
+                        }
                         self.sound.set(self.sound.get() + dur);
                     }
                 }
@@ -2331,9 +2359,66 @@ impl Drop for HwEnc {
     }
 }
 
+/// Puts a piece of sound in the file it belongs to: the part before the current file's start goes
+/// to the previous file. Called only once the picture has passed the sound's time, so a file that
+/// starts in the middle of it already exists (see `held` in `encoder_thread`).
+fn route_audio(cur: &Option<Writer>, prev: &Option<Writer>, rate: u32, t: i64, tracks: &[Vec<i16>]) {
+    let frames = (tracks.first().map_or(0, |p| p.len()) / 2) as i64;
+    let t_end = t + frames * HNS / rate as i64;
+    let split = cur.as_ref().map_or(i64::MAX, |c| c.start);
+    for (k, pcm) in tracks.iter().enumerate() {
+        if t >= split {
+            if let Some(c) = cur {
+                c.write_audio(k, rate, t, pcm);
+            }
+        } else if t_end <= split {
+            if let Some(p) = prev {
+                p.write_audio(k, rate, t, pcm);
+            }
+        } else {
+            let cut = (((split - t) * rate as i64 / HNS) as usize * 2).min(pcm.len());
+            if let Some(p) = prev {
+                p.write_audio(k, rate, t, &pcm[..cut]);
+            }
+            if let Some(c) = cur {
+                c.write_audio(k, rate, t + (cut / 2) as i64 * HNS / rate as i64, &pcm[cut..]);
+            }
+        }
+        // The previous file also gets the first moments after its end (see SOUND_OVERLAP).
+        if let Some(p) = prev.as_ref().filter(|_| t_end > split && t < split + SOUND_OVERLAP) {
+            let from = if t >= split { 0 } else { (((split - t) * rate as i64 / HNS) as usize * 2).min(pcm.len()) };
+            let upto = ((((split + SOUND_OVERLAP - t) * rate as i64 / HNS) as usize) * 2).min(pcm.len());
+            if upto > from {
+                p.write_audio(k, rate, t + (from / 2) as i64 * HNS / rate as i64, &pcm[from..upto]);
+                if k == 0 {
+                    p.overlap.set(p.overlap.get() + ((upto - from) / 2) as i64 * HNS / rate as i64);
+                }
+            }
+        }
+    }
+}
+
+/// Each file's sound carries on this far past its end. A file's sound is encoded on its own: its
+/// first ~15 ms decode as near silence (the AAC encoder starting up), and its last ~15 ms can decode
+/// faded, a dip in the sound at every join (every 4 s). With the overlap, the join hands over from
+/// one file to the next halfway through it (50 ms after the join), where both are clean, with a
+/// 5 ms crossfade (see Lane).
+const SOUND_OVERLAP: i64 = 100 * HNS / 1000;
+
+/// Sound waits at most this long for the picture to catch up (on a still screen at a variable
+/// frame rate, frames can be a second apart). About 230 KB a sound track.
+const SOUND_HOLD: i64 = 12 * HNS / 10;
+
 fn encoder_thread(cfg: EncCfg, rx: Receiver<Msg>, segs: Arc<Mutex<VecDeque<Seg>>>, inflight: Arc<AtomicUsize>, error: Arc<Mutex<Option<String>>>) {
     com();
     let seg_len = SEGMENT_SECS as i64 * HNS;
+    // Sound waiting to be written: (start, end, tracks). Written once the picture has passed it
+    // (the encoder hands frames over a little late, so the file that starts at the next key frame
+    // may not exist yet: sound after its start went to the previous file, leaving a hole and an
+    // overlap at every join).
+    let mut held: VecDeque<(i64, i64, Vec<Vec<i16>>)> = VecDeque::new();
+    // The end of the sound written so far.
+    let mut routed_t = 0i64;
     let mut n = 0u64;
     let mut cur: Option<Writer> = None;
     // The file just closed stays open a moment for sound that arrives late.
@@ -2369,7 +2454,10 @@ fn encoder_thread(cfg: EncCfg, rx: Receiver<Msg>, segs: Arc<Mutex<VecDeque<Seg>>
                 if let Some(m) = &w.mem {
                     m.shrink();
                 }
-                s.push_back(Seg { path: w.path.clone(), mem: w.mem.clone(), start: w.start, end: w.end });
+                // The last half of the overlap is left out: the end of a file's sound can decode faded too,
+                // so the next file takes over halfway through it, where both are clean.
+                let sound = w.sound_first.get().map(|f| (f, w.sound.get() - w.overlap.get() / 2));
+                s.push_back(Seg { path: w.path.clone(), mem: w.mem.clone(), start: w.start, end: w.end, sound });
                 s.make_contiguous().sort_by_key(|x| x.start);
             } else if w.mem.is_none() {
                 let _ = std::fs::remove_file(&w.path);
@@ -2412,7 +2500,16 @@ fn encoder_thread(cfg: EncCfg, rx: Receiver<Msg>, segs: Arc<Mutex<VecDeque<Seg>>
         // The previous file closes once its sound is in (or after half a second at most): the
         // encoder keeps frames from the shared pool until its file is closed, and capture stops
         // when the pool runs dry, so this mustn't wait for the next frame.
-        if prev.as_ref().is_some_and(|p| cfg.rate.is_none() || audio_t >= p.end || prev_since.elapsed() > Duration::from_millis(500)) {
+        if prev.as_ref().is_some_and(|p| cfg.rate.is_none() || routed_t >= p.end + SOUND_OVERLAP || prev_since.elapsed() > Duration::from_millis(500)) {
+            // Its sound still waiting goes in first (the current file exists, so the split is known).
+            if let (Some(rate), Some(p)) = (cfg.rate, prev.as_ref()) {
+                while held.front().is_some_and(|h| h.0 < p.end + SOUND_OVERLAP) {
+                    if let Some((t, e, tracks)) = held.pop_front() {
+                        route_audio(&cur, &prev, rate, t, &tracks);
+                        routed_t = e;
+                    }
+                }
+            }
             if let Some(p) = prev.take() {
                 close(p, &segs, false);
             }
@@ -2452,31 +2549,17 @@ fn encoder_thread(cfg: EncCfg, rx: Receiver<Msg>, segs: Arc<Mutex<VecDeque<Seg>>
             Msg::Audio(t, tracks) => {
                 let Some(rate) = cfg.rate else { continue };
                 let frames = (tracks.first().map_or(0, |p| p.len()) / 2) as i64;
-                let t_end = t + frames * HNS / rate as i64;
-                audio_t = t_end;
-                // Split at the start of the current file: the part before belongs to the previous one.
-                let split = cur.as_ref().map_or(i64::MAX, |c| c.start);
-                for (k, pcm) in tracks.iter().enumerate() {
-                    if t >= split {
-                        if let Some(c) = &cur {
-                            c.write_audio(k, rate, t, pcm);
-                        }
-                    } else if t_end <= split {
-                        if let Some(p) = &prev {
-                            p.write_audio(k, rate, t, pcm);
-                        }
-                    } else {
-                        let cut = (((split - t) * rate as i64 / HNS) as usize * 2).min(pcm.len());
-                        if let Some(p) = &prev {
-                            p.write_audio(k, rate, t, &pcm[..cut]);
-                        }
-                        if let Some(c) = &cur {
-                            c.write_audio(k, rate, t + (cut / 2) as i64 * HNS / rate as i64, &pcm[cut..]);
-                        }
-                    }
-                }
+                audio_t = t + frames * HNS / rate as i64;
+                held.push_back((t, audio_t, tracks));
             }
             Msg::Cut(reply) => {
+                // Everything heard so far goes in before the files close.
+                if let Some(rate) = cfg.rate {
+                    for (t, e, tracks) in held.drain(..) {
+                        route_audio(&cur, &prev, rate, t, &tracks);
+                        routed_t = e;
+                    }
+                }
                 if let Some(p) = prev.take() {
                     close(p, &segs, true);
                 }
@@ -2565,10 +2648,26 @@ fn encoder_thread(cfg: EncCfg, rx: Receiver<Msg>, segs: Arc<Mutex<VecDeque<Seg>>
                 }
             }
         }
+        // Sound the picture has passed (or that has waited long enough) goes in.
+        if let Some(rate) = cfg.rate {
+            while held.front().is_some_and(|h| h.1 <= last_video || audio_t - h.1 > SOUND_HOLD) {
+                if let Some((t, e, tracks)) = held.pop_front() {
+                    route_audio(&cur, &prev, rate, t, &tracks);
+                    routed_t = e;
+                }
+            }
+        }
         if stopped {
             break;
         }
     }
+    if let Some(rate) = cfg.rate {
+        for (t, e, tracks) in held.drain(..) {
+            route_audio(&cur, &prev, rate, t, &tracks);
+            routed_t = e;
+        }
+    }
+    let _ = routed_t;
     if let Some(c) = cur.as_mut() {
         c.end = c.start.max(audio_t).max(last_video);
     }
@@ -2584,6 +2683,140 @@ fn encoder_thread(cfg: EncCfg, rx: Receiver<Msg>, segs: Arc<Mutex<VecDeque<Seg>>
 }
 
 // ------------------------------------------------------------------ joining files into a clip
+
+/// A crossfade where two pieces' sound meet: 5 ms at 48 kHz.
+const XFADE: usize = 240;
+
+/// One sound track of a clip being joined. Sound is placed by its time, not just put end to end:
+/// overlaps are dropped, holes filled with silence, and where pieces meet the two are crossfaded,
+/// so a clip's sound has no jumps and stays with the picture however many pieces it's made of.
+/// The last few ms are held back for that crossfade.
+struct Lane {
+    idx: u32,
+    rate: i64,
+    /// Frames written so far, from the clip's start.
+    written: i64,
+    started: bool,
+    /// The last frames, not written yet.
+    hold: Vec<i16>,
+    /// Frames still to fade in (after a hole).
+    fade_in: usize,
+    n: u32,
+    bad: u32,
+}
+
+impl Lane {
+    fn new(idx: u32, rate: u32) -> Lane {
+        Lane { idx, rate: rate as i64, written: 0, started: false, hold: Vec::new(), fade_in: 0, n: 0, bad: 0 }
+    }
+
+    /// Where the next sound should start, in frames from the clip's start.
+    fn next(&self) -> i64 {
+        self.written + (self.hold.len() / 2) as i64
+    }
+
+    /// Where the sound ends, from the clip's start (100 ns units).
+    fn end(&self) -> i64 {
+        self.next() * HNS / self.rate
+    }
+
+    unsafe fn write(&mut self, w: &IMFSinkWriter, pcm: &[i16]) {
+        if pcm.is_empty() {
+            return;
+        }
+        let frames = (pcm.len() / 2) as i64;
+        let made = (|| -> windows::core::Result<IMFSample> {
+            let bytes = (pcm.len() * 2) as u32;
+            let b = MFCreateMemoryBuffer(bytes)?;
+            let mut p = std::ptr::null_mut();
+            b.Lock(&mut p, None, None)?;
+            std::ptr::copy_nonoverlapping(pcm.as_ptr() as *const u8, p, bytes as usize);
+            let _ = b.Unlock();
+            b.SetCurrentLength(bytes)?;
+            let s = MFCreateSample()?;
+            s.AddBuffer(&b)?;
+            s.SetSampleTime(self.written * HNS / self.rate)?;
+            s.SetSampleDuration(frames * HNS / self.rate)?;
+            Ok(s)
+        })();
+        match made.and_then(|s| w.WriteSample(self.idx, &s)) {
+            Ok(()) => self.n += 1,
+            Err(_) => self.bad += 1,
+        }
+        self.written += frames;
+    }
+
+    /// Adds sound that starts `at` frames from the clip's start.
+    unsafe fn push(&mut self, w: &IMFSinkWriter, at: i64, pcm: &[i16]) {
+        if !self.started {
+            self.started = true;
+            self.written = at.max(0);
+        }
+        let mut pcm = pcm;
+        let d = at - self.next();
+        if d < -2 {
+            // Overlap: what's already there stays; crossfade into the new sound where it carries on.
+            let drop = (-d) as usize;
+            if drop * 2 >= pcm.len() {
+                return;
+            }
+            let held = self.hold.len() / 2;
+            if held > 0 && drop >= held {
+                let from = (drop - held) * 2;
+                for i in 0..held {
+                    let k = (i + 1) as f32 / (held + 1) as f32;
+                    for c in 0..2 {
+                        let j = i * 2 + c;
+                        self.hold[j] = (self.hold[j] as f32 * (1.0 - k) + pcm[from + j] as f32 * k) as i16;
+                    }
+                }
+            }
+            pcm = &pcm[drop * 2..];
+        } else if d > 2 {
+            // A hole: the sound before fades out, silence, and the sound after fades in.
+            let held = self.hold.len() / 2;
+            for i in 0..held {
+                let k = 1.0 - (i + 1) as f32 / (held + 1) as f32;
+                self.hold[i * 2] = (self.hold[i * 2] as f32 * k) as i16;
+                self.hold[i * 2 + 1] = (self.hold[i * 2 + 1] as f32 * k) as i16;
+            }
+            let h = std::mem::take(&mut self.hold);
+            self.write(w, &h);
+            let mut gap = d.min(10 * self.rate) as usize;
+            let quiet = vec![0i16; 9600];
+            while gap > 0 {
+                let k = gap.min(4800);
+                self.write(w, &quiet[..k * 2]);
+                gap -= k;
+            }
+            self.written = at;
+            self.fade_in = XFADE;
+        }
+        let mut all = std::mem::take(&mut self.hold);
+        let from = all.len();
+        all.extend_from_slice(pcm);
+        if self.fade_in > 0 {
+            let frames = (all.len() - from) / 2;
+            let n = self.fade_in.min(frames);
+            for i in 0..n {
+                let k = (XFADE - self.fade_in + i + 1) as f32 / (XFADE + 1) as f32;
+                all[from + i * 2] = (all[from + i * 2] as f32 * k) as i16;
+                all[from + i * 2 + 1] = (all[from + i * 2 + 1] as f32 * k) as i16;
+            }
+            self.fade_in -= n;
+        }
+        let keep = (XFADE * 2).min(all.len());
+        let split = all.len() - keep;
+        self.write(w, &all[..split]);
+        self.hold = all[split..].to_vec();
+    }
+
+    /// Writes what's held back.
+    unsafe fn finish(&mut self, w: &IMFSinkWriter) {
+        let h = std::mem::take(&mut self.hold);
+        self.write(w, &h);
+    }
+}
 
 /// A fresh sample with the same picture and only its show time, length and key-frame mark.
 /// Encoders and readers add their own stamps (NVIDIA's decode time runs on its own clock); the MP4
@@ -2710,9 +2943,7 @@ fn join(list: &[Seg], out: &Path, cut: i64, end: i64, mix: Option<&[f32]>, flipp
         // after every file, see below). Before, a frame lasted as long as the gap before it: at a
         // variable frame rate on a still screen the last frame could run ~1 s past the sound.
         let pending = std::cell::RefCell::new(None::<(IMFSample, i64)>);
-        // Where the sound ends, for the last frame.
-        let a_end = std::cell::Cell::new(i64::MIN);
-        let copy = |r: &IMFSourceReader, which: u32, sound: bool, out_idx: u32, offset: i64, skip_before: i64, stop_after: i64| -> (u32, u32) {
+        let copy = |r: &IMFSourceReader, which: u32, out_idx: u32, offset: i64, skip_before: i64, stop_after: i64| -> (u32, u32) {
             let (mut n, mut bad) = (0u32, 0u32);
             loop {
                 let (mut flags, mut ts) = (0u32, 0i64);
@@ -2724,50 +2955,19 @@ fn join(list: &[Seg], out: &Path, cut: i64, end: i64, mix: Option<&[f32]>, flipp
                 if ts > stop_after {
                     break;
                 }
-                // Before the clip's start (first file only).
-                let sample = sample.filter(|_| ts >= skip_before);
-                // Sound: a fresh sample with the decoded bytes (no flags from the old file).
-                let sample = if sound {
-                    sample.and_then(|s| {
-                        let b = s.ConvertToContiguousBuffer().ok()?;
-                        let mut p = std::ptr::null_mut();
-                        let mut len = 0u32;
-                        b.Lock(&mut p, None, Some(&mut len as *mut u32)).ok()?;
-                        let bytes = std::slice::from_raw_parts(p, len as usize).to_vec();
-                        let _ = b.Unlock();
-                        let nb = MFCreateMemoryBuffer(len.max(1)).ok()?;
-                        let mut q = std::ptr::null_mut();
-                        nb.Lock(&mut q, None, None).ok()?;
-                        std::ptr::copy_nonoverlapping(bytes.as_ptr(), q, bytes.len());
-                        let _ = nb.Unlock();
-                        let _ = nb.SetCurrentLength(len);
-                        let fresh = MFCreateSample().ok()?;
-                        let _ = fresh.AddBuffer(&nb);
-                        let _ = fresh.SetSampleDuration(len as i64 / 4 * HNS / rate as i64);
-                        Some(fresh)
-                    })
-                } else {
-                    sample.filter(|s| {
-                        if !started.get() && s.GetUINT32(&MFSampleExtension_CleanPoint).unwrap_or(0) != 0 {
-                            started.set(true);
-                        }
-                        started.get()
-                    })
-                };
-                // The picture: the frame before this one, a clean copy (see clean_sample) lasting
-                // until this one; this one waits for the next.
-                let sample = if sound {
-                    if let Some(s) = &sample {
-                        let _ = s.SetSampleTime(ts + offset);
-                        a_end.set(a_end.get().max(ts + offset + s.GetSampleDuration().unwrap_or(0)));
+                // Before the clip's start (first file only); the picture starts on a key frame.
+                let sample = sample.filter(|_| ts >= skip_before).filter(|s| {
+                    if !started.get() && s.GetUINT32(&MFSampleExtension_CleanPoint).unwrap_or(0) != 0 {
+                        started.set(true);
                     }
-                    sample
-                } else {
-                    sample.and_then(|s| {
-                        let t = ts + offset;
-                        pending.replace(Some((s, t))).and_then(|(p, pt)| clean_sample(&p, pt, (t - pt).clamp(HNS / 1000, HNS)))
-                    })
-                };
+                    started.get()
+                });
+                // The frame before this one, a clean copy (see clean_sample) lasting until this
+                // one; this one waits for the next.
+                let sample = sample.and_then(|s| {
+                    let t = ts + offset;
+                    pending.replace(Some((s, t))).and_then(|(p, pt)| clean_sample(&p, pt, (t - pt).clamp(HNS / 1000, HNS)))
+                });
                 if let Some(s) = sample {
                     if w.WriteSample(out_idx, &s).is_ok() {
                         n += 1;
@@ -2781,8 +2981,66 @@ fn join(list: &[Seg], out: &Path, cut: i64, end: i64, mix: Option<&[f32]>, flipp
             }
             (n, bad)
         };
+        // Sound, one lane per track in the clip (see Lane).
+        let lanes: Vec<std::cell::RefCell<Lane>> = aout.iter().map(|&(_, ai)| std::cell::RefCell::new(Lane::new(ai, rate))).collect();
+        // Puts decoded sound that starts at `t` (the piece's time) in its lane: only the part
+        // between `skip` and `stop`, at the clip's time (`offset`).
+        let place = |lane: &std::cell::RefCell<Lane>, t: i64, pcm: &[i16], offset: i64, skip: i64, stop: i64| {
+            let frames = pcm.len() / 2;
+            let t_end = t + frames as i64 * HNS / rate as i64;
+            let a = if t < skip { (((skip - t) * rate as i64 / HNS) as usize).min(frames) } else { 0 };
+            let b = if t_end > stop { (((stop - t).max(0) * rate as i64 / HNS) as usize).clamp(a, frames) } else { frames };
+            if b > a {
+                let at = ((t + offset) * rate as i64 + HNS / 2) / HNS + a as i64;
+                lane.borrow_mut().push(&w, at, &pcm[a * 2..b * 2]);
+            }
+        };
+        // How much of a piece's sound is real (the rest pads it to whole AAC frames), in frames,
+        // and where it starts. A saved clip being trimmed: all of it, where its reader says.
+        let sound_of = |seg: &Seg| -> (Option<i64>, i64) {
+            match seg.sound {
+                Some((first, len)) => (Some(first), len * rate as i64 / HNS),
+                None => (None, i64::MAX),
+            }
+        };
+        // One sound track of a piece, decoded and placed.
+        let track = |seg: &Seg, i: u32, lane: &std::cell::RefCell<Lane>, offset: i64, skip: i64, stop: i64| -> bool {
+            let Some(r) = open(seg, i) else { return false };
+            if pcm_type().and_then(|p| r.SetCurrentMediaType(i, None, &p)).is_err() {
+                return false;
+            }
+            let (first, limit) = sound_of(seg);
+            let mut taken = 0i64;
+            loop {
+                let (mut flags, mut ts) = (0u32, 0i64);
+                let mut sample: Option<IMFSample> = None;
+                if r.ReadSample(i, 0, None, Some(&mut flags), Some(&mut ts), Some(&mut sample)).is_err() {
+                    break;
+                }
+                // The piece's sound decodes as starting at 0: it really starts at `first`.
+                let t = first.map_or(ts, |f| f + ts);
+                if t > stop || taken >= limit {
+                    break;
+                }
+                if let Some(b) = sample.and_then(|s| s.ConvertToContiguousBuffer().ok()) {
+                    let mut p = std::ptr::null_mut();
+                    let mut len = 0u32;
+                    if b.Lock(&mut p, None, Some(&mut len as *mut u32)).is_ok() {
+                        let pcm = std::slice::from_raw_parts(p as *const i16, len as usize / 2);
+                        let real = ((limit - taken).max(0) as usize).min(pcm.len() / 2);
+                        place(lane, t, &pcm[..real * 2], offset, skip, stop);
+                        taken += (pcm.len() / 2) as i64;
+                        let _ = b.Unlock();
+                    }
+                }
+                if flags & (MF_SOURCE_READERF_ENDOFSTREAM.0 as u32 | MF_SOURCE_READERF_ERROR.0 as u32) != 0 {
+                    break;
+                }
+            }
+            true
+        };
         // The mix made again from the separate tracks: read side by side, added at their volumes.
-        let remix = |seg: &Seg, srcs: &[u32], vols: &[f32], out_idx: u32, offset: i64, skip_before: i64, stop_after: i64| -> (u32, u32) {
+        let remix = |seg: &Seg, srcs: &[u32], vols: &[f32], lane: &std::cell::RefCell<Lane>, offset: i64, skip: i64, stop: i64| -> bool {
             let readers: Vec<IMFSourceReader> = srcs
                 .iter()
                 .filter_map(|&i| {
@@ -2792,23 +3050,24 @@ fn join(list: &[Seg], out: &Path, cut: i64, end: i64, mix: Option<&[f32]>, flipp
                 })
                 .collect();
             if readers.len() != srcs.len() {
-                return (0, 1);
+                return false;
             }
+            let (first, limit) = sound_of(seg);
             let mut q: Vec<VecDeque<i16>> = vec![VecDeque::new(); srcs.len()];
             let mut done = vec![false; srcs.len()];
-            let mut first: Option<i64> = None;
-            let (mut frames_out, mut n, mut bad) = (0i64, 0u32, 0u32);
+            let mut start_ts: Option<i64> = None;
+            let mut frames_out = 0i64;
             loop {
                 for k in 0..srcs.len() {
                     while !done[k] && q[k].len() < 9600 {
                         let (mut flags, mut ts) = (0u32, 0i64);
                         let mut sample: Option<IMFSample> = None;
-                        if readers[k].ReadSample(srcs[k], 0, None, Some(&mut flags), Some(&mut ts), Some(&mut sample)).is_err() || ts > stop_after {
+                        if readers[k].ReadSample(srcs[k], 0, None, Some(&mut flags), Some(&mut ts), Some(&mut sample)).is_err() {
                             done[k] = true;
                             break;
                         }
-                        if let Some(s) = sample.filter(|_| ts >= skip_before) {
-                            first.get_or_insert(ts);
+                        if let Some(s) = sample {
+                            start_ts.get_or_insert(ts);
                             if let Ok(b) = s.ConvertToContiguousBuffer() {
                                 let mut p = std::ptr::null_mut();
                                 let mut len = 0u32;
@@ -2825,9 +3084,10 @@ fn join(list: &[Seg], out: &Path, cut: i64, end: i64, mix: Option<&[f32]>, flipp
                 }
                 // As much as every track still going has; a track that ended adds silence.
                 let going = q.iter().zip(&done).filter(|(_, d)| !**d).map(|(x, _)| x.len()).min();
-                let take = going.unwrap_or_else(|| q.iter().map(|x| x.len()).max().unwrap_or(0)) & !1;
+                let mut take = going.unwrap_or_else(|| q.iter().map(|x| x.len()).max().unwrap_or(0)) & !1;
+                take = take.min(((limit - frames_out).max(0) * 2) as usize);
                 if take == 0 {
-                    if going.is_none() {
+                    if going.is_none() || frames_out >= limit {
                         break;
                     }
                     continue;
@@ -2839,58 +3099,48 @@ fn join(list: &[Seg], out: &Path, cut: i64, end: i64, mix: Option<&[f32]>, flipp
                         pcm[j] = (pcm[j] as f32 + x as f32 * v).clamp(-32768.0, 32767.0) as i16;
                     }
                 }
-                let made = (|| -> windows::core::Result<IMFSample> {
-                    let bytes = (take * 2) as u32;
-                    let nb = MFCreateMemoryBuffer(bytes)?;
-                    let mut qp = std::ptr::null_mut();
-                    nb.Lock(&mut qp, None, None)?;
-                    std::ptr::copy_nonoverlapping(pcm.as_ptr() as *const u8, qp, bytes as usize);
-                    let _ = nb.Unlock();
-                    nb.SetCurrentLength(bytes)?;
-                    let fresh = MFCreateSample()?;
-                    fresh.AddBuffer(&nb)?;
-                    let frames = (take / 2) as i64;
-                    let at = first.unwrap_or(0) + frames_out * HNS / rate as i64 + offset;
-                    fresh.SetSampleTime(at)?;
-                    fresh.SetSampleDuration(frames * HNS / rate as i64)?;
-                    a_end.set(a_end.get().max(at + frames * HNS / rate as i64));
-                    frames_out += frames;
-                    Ok(fresh)
-                })();
-                match made.and_then(|s| w.WriteSample(out_idx, &s)) {
-                    Ok(()) => n += 1,
-                    Err(_) => bad += 1,
+                let t0 = start_ts.unwrap_or(0);
+                let t = first.map_or(t0, |f| f + t0) + frames_out * HNS / rate as i64;
+                if t > stop {
+                    break;
                 }
+                place(lane, t, &pcm, offset, skip, stop);
+                frames_out += (take / 2) as i64;
             }
-            (n, bad)
+            true
         };
         let remix_vols = mix.filter(|_| aout.len() > 1);
         for (n, seg) in list.iter().enumerate() {
             let offset = seg.start - base - start;
             let skip = if n == 0 { start } else { i64::MIN };
             let stop = if n + 1 == list.len() { end } else { i64::MAX };
-            let v = open(seg, FIRST_VIDEO).map(|r| copy(&r, FIRST_VIDEO, false, vout, offset, skip, stop));
-            let s: Vec<Option<(u32, u32)>> = aout
+            let v = open(seg, FIRST_VIDEO).map(|r| copy(&r, FIRST_VIDEO, vout, offset, skip, stop));
+            let s: Vec<bool> = aout
                 .iter()
                 .enumerate()
-                .map(|(k, &(i, ai))| {
+                .map(|(k, &(i, _))| {
                     if k == 0 {
                         if let Some(vols) = remix_vols {
                             let srcs: Vec<u32> = aout[1..].iter().map(|x| x.0).collect();
-                            return Some(remix(seg, &srcs, vols, ai, offset, skip, stop));
+                            return remix(seg, &srcs, vols, &lanes[0], offset, skip, stop);
                         }
                     }
-                    let r = open(seg, i)?;
-                    pcm_type().and_then(|p| r.SetCurrentMediaType(i, None, &p)).ok()?;
-                    Some(copy(&r, i, true, ai, offset, skip, stop))
+                    track(seg, i, &lanes[k], offset, skip, stop)
                 })
                 .collect();
-            log(&format!("join {}: picture {:?}, sound {:?} (written, refused)", seg.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), v, s));
+            log(&format!("join {}: picture {:?} (written, refused), sound read {:?}, sound {:?}", seg.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), v, s, seg.sound.map(|(f, l)| format!("{:.1} ms in, {:.3} s", f as f64 / 1e4, l as f64 / 1e7))));
+        }
+        let mut a_end = i64::MIN;
+        for l in &lanes {
+            let mut l = l.borrow_mut();
+            l.finish(&w);
+            a_end = a_end.max(l.end());
+            log(&format!("join: sound track {}: {} samples written, {} refused, {:.3} s", l.idx, l.n, l.bad, l.end() as f64 / 1e7));
         }
         // The last frame lasts until the sound ends (at most a second); without sound, as long as
         // the encoder said.
         if let Some((p, pt)) = pending.take() {
-            let len = if a_end.get() > pt { (a_end.get() - pt).clamp(HNS / 1000, HNS) } else { p.GetSampleDuration().unwrap_or(HNS / 60) };
+            let len = if a_end > pt { (a_end - pt).clamp(HNS / 1000, HNS) } else { p.GetSampleDuration().unwrap_or(HNS / 60) };
             if let Some(s) = clean_sample(&p, pt, len) {
                 let _ = w.WriteSample(vout, &s);
             }
@@ -2951,7 +3201,7 @@ unsafe fn audio_streams_of(r: &IMFSourceReader) -> Vec<u32> {
 pub fn trim(src: &Path, out: &Path, start: f64, end: f64, mix: Option<&[f32]>, flipped: bool) -> Result<(), String> {
     com();
     let _mf = MediaFoundation::start();
-    let seg = Seg { path: src.to_path_buf(), mem: None, start: 0, end: (end * HNS as f64) as i64 };
+    let seg = Seg { path: src.to_path_buf(), mem: None, start: 0, end: (end * HNS as f64) as i64, sound: None };
     join(&[seg], out, (start * HNS as f64) as i64, (end * HNS as f64) as i64, mix, flipped)
 }
 
@@ -3358,6 +3608,28 @@ pub fn hevc_playable() -> bool {
 }
 
 /// The recording test's "focus" check: six pictures from across the clip, in a 3×2 grid.
+/// The player on a clip with two separate tracks: the mix alone with them at full volume, then
+/// the tracks once one changes, with a seek; how far each track is from the picture is logged.
+fn player_test(p: &Path) {
+    super::player::VERBOSE.store(true, Ordering::Relaxed);
+    for vols in [[1.0f32, 1.0], [1.0, 0.5]] {
+        let streams = super::audio_streams(p);
+        let tracks: Vec<(u32, f32)> = streams.iter().skip(1).copied().zip(vols).collect();
+        log(&format!("test: player, streams {streams:?}, volumes {vols:?}"));
+        let tx = super::open_player(p.to_path_buf(), (320, 180), tracks, |u| {
+            if let Some(e) = u.error {
+                log(&format!("test: player: {e}"));
+            }
+        });
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        let _ = tx.send(super::PlayerCmd::Seek(1.0));
+        std::thread::sleep(std::time::Duration::from_secs(4));
+        let _ = tx.send(super::PlayerCmd::Close);
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+    super::player::VERBOSE.store(false, Ordering::Relaxed);
+}
+
 fn focus_strip(clip: &Path, out: &Path) {
     let (w, h) = (480usize, 270usize);
     let pics = strip(clip, 6, w, h);

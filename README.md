@@ -4,7 +4,7 @@
 <p align="center">Boosts each game while it runs, shows what matters on top of it, saves your best moments,<br>keeps an eye on your gear, and records every change so you can put it back.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-f97316" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-1.0.1-f97316" alt="Version 1.0.1">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011%20(x64)-0078d4" alt="Windows 10 and 11, x64">
   <img src="https://img.shields.io/badge/made%20with-Rust%20%2B%20Slint-b7410e" alt="Made with Rust and Slint">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-22c55e" alt="MIT licence"></a>

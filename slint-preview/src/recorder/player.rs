@@ -2,8 +2,9 @@
 //! are Windows'), and each new picture is copied at a small size for the window to draw. Runs on
 //! its own thread; the page sends it commands and gets pictures and the position back.
 //!
-//! A clip with separate sound tracks: the picture's engine plays no sound, and each separate track
-//! plays in a sound-only engine of its own at its own volume, kept in step with the picture.
+//! A clip with separate sound tracks: the picture's engine plays the mix until a track's volume is
+//! changed; then it's muted and each separate track plays in a sound-only engine of its own at its
+//! own volume, started with the picture (see start_together).
 
 use super::*;
 use std::path::Path;
@@ -17,6 +18,9 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED};
 use windows_core::implement;
+
+/// The screen test's player check: every check of the tracks is logged.
+pub static VERBOSE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Media Engine's events, collected for the player loop.
 #[implement(IMFMediaEngineNotify)]
@@ -69,6 +73,51 @@ unsafe fn track_engine(factory: &IMFMediaEngineClassFactory, path: &Path, stream
         }
         ex.ApplyStreamSelections().map_err(e)?;
         Ok(engine)
+    }
+}
+
+/// Starts the picture and the tracks together: all paused, moved to `at` (the tracks to the
+/// picture's time when None), then, if `play`, the tracks started once each has finished moving
+/// and has sound ready, and the picture once their sound has begun (each at most half a second).
+unsafe fn start_together(engine: &IMFMediaEngine, subs: &[IMFMediaEngine], at: Option<f64>, play: bool) {
+    unsafe {
+        if !subs.is_empty() {
+            let _ = engine.Pause();
+            for s in subs {
+                let _ = s.Pause();
+            }
+        }
+        if let Some(t) = at {
+            let _ = engine.SetCurrentTime(t);
+        }
+        let t = at.unwrap_or_else(|| engine.GetCurrentTime());
+        for s in subs {
+            let _ = s.SetCurrentTime(t);
+        }
+        if !play {
+            return;
+        }
+        if !subs.is_empty() {
+            let ready = |x: &IMFMediaEngine| !x.IsSeeking().as_bool() && x.GetReadyState() as i32 >= MF_MEDIA_ENGINE_READY_HAVE_FUTURE_DATA.0;
+            let start = Instant::now();
+            while start.elapsed() < Duration::from_millis(500) && !(ready(engine) && subs.iter().all(ready)) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            // A sound engine's sound only starts ~130 ms after Play (the sound device starting),
+            // the picture's clock at once: the tracks go first and the picture when they've begun.
+            for s in subs {
+                let _ = s.Play();
+            }
+            let t = subs[0].GetCurrentTime();
+            let begun = Instant::now();
+            while begun.elapsed() < Duration::from_millis(500) && subs.iter().any(|s| s.GetCurrentTime() <= t) {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            if VERBOSE.load(std::sync::atomic::Ordering::Relaxed) {
+                log(&format!("player: ready after {} ms, sound begun {} ms later", (begun - start).as_millis(), begun.elapsed().as_millis()));
+            }
+        }
+        let _ = engine.Play();
     }
 }
 
@@ -142,40 +191,48 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
         dev.CreateTexture2D(&sdesc, None, Some(&mut staging)).map_err(e)?;
         let staging = staging.ok_or("no texture")?;
         let dur = engine.GetDuration();
-        // Separate sound tracks: each in its own engine; the picture's engine then plays none.
+        // Separate sound tracks: while every track is at full volume the picture's engine plays the
+        // mix (the clip's first sound track, the sum of the others) and nothing else is open: one
+        // clock, so always in step, and less memory. Once a track's volume changes, each separate
+        // track plays in a sound-only engine of its own and the picture's engine is muted.
         let mut subs: Vec<IMFMediaEngine> = Vec::new();
         let mut vols: Vec<f64> = tracks.iter().map(|t| t.1 as f64).collect();
         let mut master = 1.0f64;
-        if !tracks.is_empty() {
+        // The tracks didn't all open: the mix stays.
+        let mut no_tracks = tracks.is_empty();
+        let set_volumes = |subs: &[IMFMediaEngine], master: f64, vols: &[f64]| {
+            for (k, t) in subs.iter().enumerate() {
+                let _ = t.SetVolume((master * vols.get(k).copied().unwrap_or(1.0)).clamp(0.0, 1.0));
+            }
+        };
+        let changed = |vols: &[f64]| vols.iter().any(|v| (v - 1.0).abs() > 0.001);
+        // Opens the separate tracks and starts them with the picture.
+        let open_tracks = |subs: &mut Vec<IMFMediaEngine>, no_tracks: &mut bool, master: f64, vols: &[f64]| {
             for &(si, _) in &tracks {
                 match track_engine(&factory, path, si) {
                     Ok(t) => subs.push(t),
                     Err(err) => log(&format!("player: sound track {si}: {err}")),
                 }
             }
-            if subs.len() == tracks.len() {
-                // The picture's engine keeps its streams as they are (changing them under the video
-                // renderer crashed it) and is only muted: the tracks are heard instead.
-                let _ = engine.SetMuted(true);
-                log(&format!("player: {} separate sound tracks", subs.len()));
-            } else {
-                // Not all of them opened: the mix as it is.
+            if subs.len() != tracks.len() {
                 for t in subs.drain(..) {
                     let _ = t.Shutdown();
                 }
+                *no_tracks = true;
+                return;
             }
-        }
-        let set_volumes = |subs: &[IMFMediaEngine], master: f64, vols: &[f64]| {
-            for (k, t) in subs.iter().enumerate() {
-                let _ = t.SetVolume((master * vols.get(k).copied().unwrap_or(1.0)).clamp(0.0, 1.0));
-            }
+            // The picture's engine keeps its streams as they are (changing them under the video
+            // renderer crashed it) and is only muted: the tracks are heard instead.
+            let _ = engine.SetMuted(true);
+            set_volumes(subs, master, vols);
+            log(&format!("player: {} separate sound tracks", subs.len()));
+            let playing = !engine.IsPaused().as_bool();
+            start_together(&engine, subs, None, playing);
         };
-        set_volumes(&subs, master, &vols);
-        let _ = engine.Play();
-        for t in &subs {
-            let _ = t.SetCurrentTime(engine.GetCurrentTime());
-            let _ = t.Play();
+        if !no_tracks && changed(&vols) {
+            open_tracks(&mut subs, &mut no_tracks, master, &vols);
         }
+        start_together(&engine, &subs, None, true);
         let mut synced = Instant::now();
 
         let mut last_pts = -1i64;
@@ -186,15 +243,8 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                 Ok(PlayerCmd::Close) | Err(RecvTimeoutError::Disconnected) => break,
                 Ok(PlayerCmd::Toggle) => {
                     if engine.IsPaused().as_bool() {
-                        if ended {
-                            let _ = engine.SetCurrentTime(0.0);
-                            ended = false;
-                        }
-                        let _ = engine.Play();
-                        for t in &subs {
-                            let _ = t.SetCurrentTime(engine.GetCurrentTime());
-                            let _ = t.Play();
-                        }
+                        start_together(&engine, &subs, ended.then_some(0.0), true);
+                        ended = false;
                     } else {
                         let _ = engine.Pause();
                         for t in &subs {
@@ -204,10 +254,8 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                 }
                 Ok(PlayerCmd::Seek(t)) => {
                     let t = t.clamp(0.0, dur.max(0.0));
-                    let _ = engine.SetCurrentTime(t);
-                    for s in &subs {
-                        let _ = s.SetCurrentTime(t);
-                    }
+                    let playing = !engine.IsPaused().as_bool() && !ended;
+                    start_together(&engine, &subs, Some(t), playing);
                     ended = false;
                 }
                 Ok(PlayerCmd::Volume(v)) => {
@@ -227,6 +275,9 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                     if let Some(x) = vols.get_mut(k) {
                         *x = v.clamp(0.0, 1.0);
                     }
+                    if subs.is_empty() && !no_tracks && changed(&vols) {
+                        open_tracks(&mut subs, &mut no_tracks, master, &vols);
+                    }
                     set_volumes(&subs, master, &vols);
                 }
                 Err(RecvTimeoutError::Timeout) => {}
@@ -236,13 +287,24 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                     ended = true;
                 }
             }
-            // The tracks stay with the picture (within a tenth of a second).
-            if !subs.is_empty() && synced.elapsed() > Duration::from_millis(500) {
+            // The tracks and the picture run on the sound device's clock, so once started together
+            // they stay together (measured: under 1 ms over a clip). Changing a track's speed to
+            // steer it isn't used: Media Engine stalls the sound ~115 ms each time. Only a track
+            // more than 0.3 s off (the picture froze, say) is moved to the picture.
+            if !subs.is_empty() && synced.elapsed() > Duration::from_millis(250) {
                 synced = Instant::now();
-                if !engine.IsPaused().as_bool() && !ended {
+                if !engine.IsPaused().as_bool() && !ended && !engine.IsSeeking().as_bool() {
                     let now = engine.GetCurrentTime();
-                    for t in &subs {
-                        if (t.GetCurrentTime() - now).abs() > 0.1 {
+                    for (k, t) in subs.iter().enumerate() {
+                        if t.IsSeeking().as_bool() {
+                            continue;
+                        }
+                        let off = t.GetCurrentTime() - now;
+                        if VERBOSE.load(std::sync::atomic::Ordering::Relaxed) {
+                            log(&format!("player: track {k} {:.1} ms off at {now:.3} s", off * 1000.0));
+                        }
+                        if off.abs() > 0.3 {
+                            log(&format!("player: track {k} {:.0} ms off at {now:.2} s: moved", off * 1000.0));
                             let _ = t.SetCurrentTime(now);
                         }
                         if t.IsPaused().as_bool() {

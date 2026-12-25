@@ -1,18 +1,11 @@
-The first public release of Revka, a free gaming companion for Windows that stays out of your game's way.
+Smoother sound in your clips.
 
-## What's in it
+## Fixed
 
-- **Game Boost.** Notices a game starting and makes temporary changes for it (priority, power plan, the fast cores, memory clean-up), with Focus mode and Auto-tune. Everything is put back when the game closes.
-- **Replay.** Keeps the last moments of your game and saves a clip when you press your key. Recorded on the graphics card's video encoder, in H.265 by default (AV1 and H.264 too, only those your card can really record), with a clip library, an editor, and the recording kept on the disk or in memory.
-- **Overlay.** FPS, 1 % and 0.1 % lows, a frame-time graph, loads, temperatures, memory and ping on top of your game, plus a crosshair. It can be recorded into your clips.
-- **Hardware.** Every sensor with its source, your case and fans in 3D with optional fan control, and the batteries of wireless mice, keyboards, headsets and controllers.
-- **Tweaks.** Privacy, debloat, services, performance and system settings, each explained, rated and undoable, with a History of every change.
-- **Tools.** Memory, network and maintenance.
-
-## Easy to find your way
-
-Five groups at the top: Home, Play, Hardware, Tweaks and Tools. Each tool keeps its own settings in its Settings tab; the gear holds only Revka's own settings (appearance, notifications, start-up, updates, performance and about).
+- **Choppy sound in clips.** Every clip had a short dip in the sound every 4 seconds, where the pieces of the recording meet, plus small jumps in time. The pieces now overlap and are joined where both sound clean, placed by their time, so the sound plays through smoothly and stays in step with the picture.
+- **Crackles at the start of a recording.** A sound source that started slightly late left a tiny gap every 10 ms for up to a second. Revka now waits until a little sound has built up before using it.
+- **Separate tracks in the player.** Clips with separate sound tracks play the mix until you change a track's volume, so they are always in step. Once you do, the tracks start together with the picture instead of falling behind and jumping back.
 
 ## Install
 
-Download `Revka-1.0.0-win64.zip`, unzip it anywhere (keep the `tools` folder next to `Revka.exe`) and run `Revka.exe`. Windows may say the publisher is unknown, as Revka isn't code-signed yet: choose **More info**, then **Run anyway**. After that, Revka keeps itself up to date from Settings › Updates.
+Download `Revka-1.0.1-win64.zip`, unzip it anywhere (keep the `tools` folder next to `Revka.exe`) and run `Revka.exe`. Windows may say the publisher is unknown, as Revka isn't code-signed yet: choose **More info**, then **Run anyway**. If you already have Revka, it updates itself from Settings › Updates.

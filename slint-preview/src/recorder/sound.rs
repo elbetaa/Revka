@@ -19,6 +19,8 @@ use windows::Win32::System::Variant::VT_BLOB;
 
 pub const RATE: u32 = 48_000;
 const HNS: i64 = 10_000_000;
+/// How far behind live the mixer takes sound (see `run`).
+const LAG: i64 = HNS / 20;
 
 fn com() {
     unsafe {
@@ -194,6 +196,8 @@ struct Source {
     bufs: Vec<Buf>,
     /// The programs already being captured (apps are looked for again every few seconds).
     pids: Vec<u32>,
+    /// For each of `bufs`: taken from (it has had the cushion waiting since it last ran dry).
+    primed: Vec<bool>,
 }
 
 /// Runs the sources and the mixer; tells `init` how many tracks there are.
@@ -207,7 +211,7 @@ pub fn run(t0: Instant, tx: Sender<super::win::Msg>, stop: Arc<AtomicBool>, init
     if tracks == 0 {
         return;
     }
-    let mut sources: Vec<Source> = list.iter().map(|s| Source { key: s.key.clone(), bufs: Vec::new(), pids: Vec::new() }).collect();
+    let mut sources: Vec<Source> = list.iter().map(|s| Source { key: s.key.clone(), bufs: Vec::new(), pids: Vec::new(), primed: Vec::new() }).collect();
     let spawn = |from: From, name: String, stop: &Arc<AtomicBool>| -> Buf {
         let buf: Buf = Arc::new(Mutex::new(VecDeque::new()));
         let (b, st) = (buf.clone(), stop.clone());
@@ -248,23 +252,41 @@ pub fn run(t0: Instant, tx: Sender<super::win::Msg>, stop: Arc<AtomicBool>, init
             conf_now = conf();
         }
         pacer.wait(100_000);
-        // As many frames as the clock says (gap-free; sources that are behind give silence).
-        let expected = (super::win::now(t0) - start) * RATE as i64 / HNS;
+        // As many frames as the clock says, 50 ms behind it (gap-free). The 50 ms are a cushion: a
+        // source that hands its sound over a little late (the game keeping the PC busy) is still
+        // in time, where before it gave a moment of silence. The times stay right: the first
+        // frames are still the ones heard at `start`. About 10 KB a source.
+        let expected = (super::win::now(t0) - start - LAG) * RATE as i64 / HNS;
         let need = (expected - produced).max(0) as usize;
         if need == 0 {
             continue;
         }
         let ptt_held = !conf_now.ptt || conf_now.ptt_vk == 0 || unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(conf_now.ptt_vk as i32) as u16 & 0x8000 != 0 };
         let mut per: Vec<Vec<i16>> = Vec::with_capacity(sources.len());
-        for s in &sources {
+        for s in &mut sources {
             let mut mixed = vec![0i32; need * 2];
-            for b in &s.bufs {
+            s.primed.resize(s.bufs.len(), false);
+            for (b, primed) in s.bufs.iter().zip(s.primed.iter_mut()) {
                 let mut q = b.lock().unwrap();
                 // Too far ahead (more than 200 ms waiting): drop the oldest to stay in sync.
                 let max = need * 2 + RATE as usize * 2 / 5;
                 if q.len() > max {
                     let extra = q.len() - max;
                     q.drain(..extra);
+                }
+                // A source is only taken from once it has the cushion (LAG) waiting: when it
+                // starts, and again if it ever runs dry. Before, a source that started a little
+                // after the mixer was taken from as soon as anything came, ran dry every few
+                // turns and left a hole every 10 ms for the first second or so.
+                let cushion = (LAG * RATE as i64 / HNS) as usize * 2;
+                if !*primed {
+                    if q.len() < need * 2 + cushion {
+                        continue;
+                    }
+                    *primed = true;
+                }
+                if q.len() < need * 2 {
+                    *primed = false;
                 }
                 let take = (need * 2).min(q.len());
                 for (i, v) in q.drain(..take).enumerate() {
