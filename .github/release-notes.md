@@ -1,11 +1,11 @@
-Smoother sound in your clips.
+Trimming plays only the part you keep.
 
-## Fixed
+## New
 
-- **Choppy sound in clips.** Every clip had a short dip in the sound every 4 seconds, where the pieces of the recording meet, plus small jumps in time. The pieces now overlap and are joined where both sound clean, placed by their time, so the sound plays through smoothly and stays in step with the picture.
-- **Crackles at the start of a recording.** A sound source that started slightly late left a tiny gap every 10 ms for up to a second. Revka now waits until a little sound has built up before using it.
-- **Separate tracks in the player.** Clips with separate sound tracks play the mix until you change a track's volume, so they are always in step. Once you do, the tracks start together with the picture instead of falling behind and jumping back.
+- **Play only the trimmed part.** Once you move the start or end of a clip in Replay, the player stays between them and goes round from the start, so you can check exactly what you'll keep. Dragging the start shows and plays from the new start; dragging the end shows the new end (or, while playing, plays its last moments). Untrimmed clips play as before.
+- **Smoother dragging on the timeline.** Dragging no longer queues up a jump for every mouse move: the player goes straight to where you are.
+- Full licence texts for everything Revka uses now come with it in `THIRD-PARTY-NOTICES.txt`.
 
 ## Install
 
-Download `Revka-1.0.1-win64.zip`, unzip it anywhere (keep the `tools` folder next to `Revka.exe`) and run `Revka.exe`. Windows may say the publisher is unknown, as Revka isn't code-signed yet: choose **More info**, then **Run anyway**. If you already have Revka, it updates itself from Settings › Updates.
+Download `Revka-1.0.2-win64.zip`, unzip it anywhere (keep the `tools` folder next to `Revka.exe`) and run `Revka.exe`. Windows may say the publisher is unknown, as Revka isn't code-signed yet: choose **More info**, then **Run anyway**. If you already have Revka, it updates itself from Settings › Updates.

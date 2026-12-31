@@ -633,6 +633,9 @@ pub fn queue_remove(p: &std::path::Path) {
 pub enum PlayerCmd {
     Toggle,
     Seek(f64),
+    /// The part kept by the trim (start, end, seconds): playing stays inside it and goes round
+    /// from its start. The whole clip turns it off.
+    Range(f64, f64),
     Volume(f64),
     /// A separate sound track's volume (0 = the first separate track).
     TrackVolume(usize, f64),

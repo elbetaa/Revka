@@ -2181,14 +2181,23 @@ fn wire_player(ui: &AppWindow, saved: Rc<RefCell<Settings>>) {
                 send(recorder::PlayerCmd::Volume(v as f64));
             }
             "start" | "end" => {
+                // Playing stays inside the part kept. Dragging the start shows (and plays from)
+                // the new start; dragging the end shows the new end, or while playing, plays its
+                // last 1.5 s before going round.
+                let playing = ui.get_rp_playing();
                 PLAYING.with(|p| {
                     if let Some(p) = p.borrow_mut().as_mut() {
                         let t = (v as f64).clamp(0.0, p.dur);
-                        if what == "start" {
+                        let at = if what == "start" {
                             p.trim.0 = t.min(p.trim.1 - 1.0).max(0.0);
+                            p.trim.0
                         } else {
                             p.trim.1 = t.max(p.trim.0 + 1.0).min(p.dur);
-                        }
+                            if playing { (p.trim.1 - 1.5).max(p.trim.0) } else { p.trim.1 }
+                        };
+                        let _ = p.tx.send(recorder::PlayerCmd::Range(p.trim.0, p.trim.1));
+                        let _ = p.tx.send(recorder::PlayerCmd::Seek(at));
+                        ui.set_rp_pos(at as f32);
                     }
                 });
                 show_trim(&ui);

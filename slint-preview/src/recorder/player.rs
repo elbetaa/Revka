@@ -238,12 +238,37 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
         let mut last_pts = -1i64;
         let mut last_sent = Instant::now();
         let mut ended = false;
-        loop {
+        // The trimmed part, when it's less than the whole clip (see PlayerCmd::Range).
+        let mut range: Option<(f64, f64)> = None;
+        let mut pending: Vec<PlayerCmd> = Vec::new();
+        'run: loop {
+            // Everything waiting is taken at once, and only the last of several seeks is done:
+            // dragging sends one per mouse move, and each seek waits for the picture.
             match rx.recv_timeout(Duration::from_millis(8)) {
-                Ok(PlayerCmd::Close) | Err(RecvTimeoutError::Disconnected) => break,
-                Ok(PlayerCmd::Toggle) => {
+                Ok(c) => {
+                    pending.push(c);
+                    pending.extend(rx.try_iter());
+                }
+                Err(RecvTimeoutError::Disconnected) => break,
+                Err(RecvTimeoutError::Timeout) => {}
+            }
+            let last_seek = pending.iter().rposition(|c| matches!(c, PlayerCmd::Seek(_)));
+            for (n, cmd) in std::mem::take(&mut pending).into_iter().enumerate() {
+            match cmd {
+                PlayerCmd::Close => break 'run,
+                PlayerCmd::Seek(_) if Some(n) != last_seek => {}
+                PlayerCmd::Range(a, b) => {
+                    range = (a > 0.05 || b < dur - 0.05).then_some((a, b));
+                }
+                PlayerCmd::Toggle => {
                     if engine.IsPaused().as_bool() {
-                        start_together(&engine, &subs, ended.then_some(0.0), true);
+                        // Outside the trimmed part (or at its end): play it from its start.
+                        let pos = engine.GetCurrentTime();
+                        let from = match range {
+                            Some((a, b)) if ended || pos >= b - 0.05 || pos < a - 0.05 => Some(a),
+                            _ => ended.then_some(0.0),
+                        };
+                        start_together(&engine, &subs, from, true);
                         ended = false;
                     } else {
                         let _ = engine.Pause();
@@ -252,26 +277,26 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                         }
                     }
                 }
-                Ok(PlayerCmd::Seek(t)) => {
+                PlayerCmd::Seek(t) => {
                     let t = t.clamp(0.0, dur.max(0.0));
                     let playing = !engine.IsPaused().as_bool() && !ended;
                     start_together(&engine, &subs, Some(t), playing);
                     ended = false;
                 }
-                Ok(PlayerCmd::Volume(v)) => {
+                PlayerCmd::Volume(v) => {
                     master = v.clamp(0.0, 1.0);
                     if subs.is_empty() {
                         let _ = engine.SetVolume(master);
                     }
                     set_volumes(&subs, master, &vols);
                 }
-                Ok(PlayerCmd::Pause) => {
+                PlayerCmd::Pause => {
                     let _ = engine.Pause();
                     for t in &subs {
                         let _ = t.Pause();
                     }
                 }
-                Ok(PlayerCmd::TrackVolume(k, v)) => {
+                PlayerCmd::TrackVolume(k, v) => {
                     if let Some(x) = vols.get_mut(k) {
                         *x = v.clamp(0.0, 1.0);
                     }
@@ -280,11 +305,23 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                     }
                     set_volumes(&subs, master, &vols);
                 }
-                Err(RecvTimeoutError::Timeout) => {}
+            }
             }
             for ev in events.lock().unwrap().drain(..) {
                 if ev == MF_MEDIA_ENGINE_EVENT_ENDED.0 as u32 {
                     ended = true;
+                }
+            }
+            // Trimmed: past the part's end (or the clip's), or before its start while playing,
+            // goes round to its start.
+            if let Some((a, b)) = range {
+                if !engine.IsSeeking().as_bool() {
+                    let pos = engine.GetCurrentTime();
+                    let playing = !engine.IsPaused().as_bool() && !ended;
+                    if ended || (playing && (pos >= b || pos < a - 0.05)) {
+                        start_together(&engine, &subs, Some(a), true);
+                        ended = false;
+                    }
                 }
             }
             // The tracks and the picture run on the sound device's clock, so once started together

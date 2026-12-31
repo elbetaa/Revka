@@ -3627,6 +3627,39 @@ fn player_test(p: &Path) {
         let _ = tx.send(super::PlayerCmd::Close);
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
+    // Trimmed to 1.0-2.5 s: playing should stay inside it and go round. Before that, 30 seeks
+    // at once (a drag) should be done as one.
+    log("test: player, trimmed to 1.0-2.5 s");
+    let seen = std::sync::Arc::new(std::sync::Mutex::new((f64::MAX, 0.0f64, 0u32, 0.0f64)));
+    let s2 = seen.clone();
+    let tx = super::open_player(p.to_path_buf(), (320, 180), Vec::new(), move |u| {
+        if !u.playing {
+            return;
+        }
+        let mut s = s2.lock().unwrap();
+        if u.pos < s.3 - 0.5 {
+            s.2 += 1;
+            log(&format!("test: player, went round from {:.2} to {:.2} s", s.3, u.pos));
+        }
+        s.3 = u.pos;
+        s.0 = s.0.min(u.pos);
+        s.1 = s.1.max(u.pos);
+    });
+    std::thread::sleep(std::time::Duration::from_secs(2));
+    let t0 = Instant::now();
+    for k in 0..30 {
+        let _ = tx.send(super::PlayerCmd::Seek(0.1 * k as f64));
+    }
+    let _ = tx.send(super::PlayerCmd::Range(1.0, 2.5));
+    let _ = tx.send(super::PlayerCmd::Seek(1.0));
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    *seen.lock().unwrap() = (f64::MAX, 0.0, 0, 0.0);
+    log(&format!("test: player, 31 seeks sent ({:.0} ms ago)", t0.elapsed().as_secs_f64() * 1000.0));
+    std::thread::sleep(std::time::Duration::from_secs(6));
+    let s = *seen.lock().unwrap();
+    log(&format!("test: player, trimmed: played {:.2}-{:.2} s, went round {} times in 6 s", s.0, s.1, s.2));
+    let _ = tx.send(super::PlayerCmd::Close);
+    std::thread::sleep(std::time::Duration::from_millis(500));
     super::player::VERBOSE.store(false, Ordering::Relaxed);
 }
 
