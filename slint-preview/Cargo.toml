@@ -1,6 +1,6 @@
 [package]
 name = "revka"
-version = "1.0.2"
+version = "1.0.3"
 description = "Revka: a free gaming companion for Windows"
 license = "MIT"
 edition = "2021"

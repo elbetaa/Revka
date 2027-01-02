@@ -3611,6 +3611,10 @@ pub fn hevc_playable() -> bool {
 /// The player on a clip with two separate tracks: the mix alone with them at full volume, then
 /// the tracks once one changes, with a seek; how far each track is from the picture is logged.
 fn player_test(p: &Path) {
+    com();
+    let _mf = MediaFoundation::start();
+    super::player::probe_streams(p);
+    log(&format!("probe: audio_streams {:?}", super::audio_streams(p)));
     super::player::VERBOSE.store(true, Ordering::Relaxed);
     for vols in [[1.0f32, 1.0], [1.0, 0.5]] {
         let streams = super::audio_streams(p);
@@ -3624,6 +3628,23 @@ fn player_test(p: &Path) {
         std::thread::sleep(std::time::Duration::from_secs(3));
         let _ = tx.send(super::PlayerCmd::Seek(1.0));
         std::thread::sleep(std::time::Duration::from_secs(4));
+        let _ = tx.send(super::PlayerCmd::Close);
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+    // Each separate track alone (the others at 0): what's heard should be as loud as that track
+    // is in the file (checks the player plays the track its slider is for).
+    let streams = super::audio_streams(p);
+    let n = streams.len().saturating_sub(1);
+    for k in 0..n {
+        log(&format!("test: player, track {k} in the file: RMS {:.0}", stream_rms(p, streams[k + 1])));
+    }
+    for k in 0..n {
+        let tracks: Vec<(u32, f32)> = streams.iter().skip(1).enumerate().map(|(j, &s)| (s, if j == k { 1.0 } else { 0.0 })).collect();
+        let tx = super::open_player(p.to_path_buf(), (320, 180), tracks, |_| {});
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let _ = tx.send(super::PlayerCmd::Seek(1.0));
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        log(&format!("test: player, only track {k} on: heard RMS {:.0}", super::sound::output_rms(1000)));
         let _ = tx.send(super::PlayerCmd::Close);
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
@@ -3661,6 +3682,44 @@ fn player_test(p: &Path) {
     let _ = tx.send(super::PlayerCmd::Close);
     std::thread::sleep(std::time::Duration::from_millis(500));
     super::player::VERBOSE.store(false, Ordering::Relaxed);
+}
+
+/// How loud a sound track (the reader's stream `i`) is from 1.7 to 2.7 s, as RMS of 16-bit samples.
+fn stream_rms(p: &Path, i: u32) -> f64 {
+    unsafe {
+        let Ok(r) = MFCreateSourceReaderFromURL(&HSTRING::from(p.as_os_str()), None) else { return -1.0 };
+        let _ = r.SetStreamSelection(0xFFFF_FFFE, false);
+        let _ = r.SetStreamSelection(i, true);
+        let Ok(t) = MFCreateMediaType() else { return -1.0 };
+        let _ = t.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Audio);
+        let _ = t.SetGUID(&MF_MT_SUBTYPE, &MFAudioFormat_PCM);
+        let _ = t.SetUINT32(&MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+        if r.SetCurrentMediaType(i, None, &t).is_err() {
+            return -1.0;
+        }
+        let (mut sum, mut count) = (0f64, 0usize);
+        loop {
+            let (mut flags, mut ts) = (0u32, 0i64);
+            let mut sample: Option<IMFSample> = None;
+            if r.ReadSample(i, 0, None, Some(&mut flags), Some(&mut ts), Some(&mut sample)).is_err() || flags & MF_SOURCE_READERF_ENDOFSTREAM.0 as u32 != 0 || ts > 27 * HNS / 10 {
+                break;
+            }
+            let Some(sample) = sample else { continue };
+            if ts < 17 * HNS / 10 {
+                continue;
+            }
+            let Ok(b) = sample.ConvertToContiguousBuffer() else { continue };
+            let (mut data, mut len) = (std::ptr::null_mut(), 0u32);
+            if b.Lock(&mut data, None, Some(&mut len)).is_ok() {
+                for &x in std::slice::from_raw_parts(data as *const i16, len as usize / 2) {
+                    sum += x as f64 * x as f64;
+                    count += 1;
+                }
+                let _ = b.Unlock();
+            }
+        }
+        if count == 0 { 0.0 } else { (sum / count as f64).sqrt() }
+    }
 }
 
 fn focus_strip(clip: &Path, out: &Path) {

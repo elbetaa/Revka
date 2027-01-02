@@ -3673,7 +3673,7 @@ dependencies = [
 
 [[package]]
 name = "revka"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "nvml-wrapper",
  "png",

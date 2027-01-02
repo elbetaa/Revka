@@ -160,6 +160,23 @@ fn capture(from: From, buf: Buf, stop: Arc<AtomicBool>, name: String) {
     }
 }
 
+/// The screen test's player check: how loud everything played on the default output is, over
+/// the next `ms` (at most a second), as RMS of 16-bit samples.
+pub fn output_rms(ms: u64) -> f64 {
+    let buf: Buf = Arc::new(Mutex::new(VecDeque::new()));
+    let stop = Arc::new(AtomicBool::new(false));
+    let (b, st) = (buf.clone(), stop.clone());
+    let h = std::thread::spawn(move || capture(From::Everything, b, st, "player check".into()));
+    std::thread::sleep(Duration::from_millis(ms.min(1000)));
+    stop.store(true, Ordering::Relaxed);
+    let _ = h.join();
+    let b = buf.lock().unwrap();
+    if b.is_empty() {
+        return 0.0;
+    }
+    (b.iter().map(|&x| x as f64 * x as f64).sum::<f64>() / b.len() as f64).sqrt()
+}
+
 // ------------------------------------------------------------------ finding programs
 
 /// Running programs whose name is `stem` (e.g. "discord"), only the first of a family (a program

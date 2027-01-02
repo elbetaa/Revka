@@ -22,6 +22,48 @@ use windows_core::implement;
 /// The screen test's player check: every check of the tracks is logged.
 pub static VERBOSE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// The screen test's stream check: the attributes of each stream as the file reader sees them
+/// (logged), kept so the player can log the same ones as Media Engine numbers its streams.
+pub static PROBE: Mutex<Vec<windows::core::GUID>> = Mutex::new(Vec::new());
+
+fn pv(v: &windows::Win32::System::Com::StructuredStorage::PROPVARIANT) -> String {
+    unsafe { windows::Win32::System::Com::StructuredStorage::PropVariantToBSTR(v).map(|b| b.to_string()).unwrap_or_else(|_| "?".into()) }
+}
+
+pub fn probe_streams(path: &Path) {
+    unsafe {
+        let Ok(r) = MFCreateSourceReaderFromURL(&windows::core::HSTRING::from(path.as_os_str()), None) else { return };
+        let mut p = std::ptr::null_mut();
+        if r.GetServiceForStream(MF_SOURCE_READER_MEDIASOURCE.0 as u32, &windows::core::GUID::zeroed(), &IMFMediaSource::IID, &mut p).is_err() || p.is_null() {
+            return;
+        }
+        let src = IMFMediaSource::from_raw(p);
+        let Ok(pd) = src.CreatePresentationDescriptor() else { return };
+        let mut guids = Vec::new();
+        for i in 0..pd.GetStreamDescriptorCount().unwrap_or(0) {
+            let mut sel = windows::core::BOOL::default();
+            let mut sd: Option<IMFStreamDescriptor> = None;
+            if pd.GetStreamDescriptorByIndex(i, &mut sel, &mut sd).is_err() {
+                continue;
+            }
+            let Some(sd) = sd else { continue };
+            let mut line = format!("probe: reader stream {i}: id {}", sd.GetStreamIdentifier().unwrap_or(99));
+            for k in 0..sd.GetCount().unwrap_or(0) {
+                let mut g = windows::core::GUID::zeroed();
+                let mut v = windows::Win32::System::Com::StructuredStorage::PROPVARIANT::default();
+                if sd.GetItemByIndex(k, &mut g, Some(&mut v)).is_ok() {
+                    line += &format!(" | {g:?}={}", pv(&v));
+                    if !guids.contains(&g) {
+                        guids.push(g);
+                    }
+                }
+            }
+            log(&line);
+        }
+        *PROBE.lock().unwrap() = guids;
+    }
+}
+
 /// Media Engine's events, collected for the player loop.
 #[implement(IMFMediaEngineNotify)]
 struct Events(Arc<Mutex<Vec<u32>>>);
@@ -68,8 +110,14 @@ unsafe fn track_engine(factory: &IMFMediaEngineClassFactory, path: &Path, stream
             std::thread::sleep(Duration::from_millis(10));
         }
         let ex: IMFMediaEngineEx = engine.cast().map_err(e)?;
-        for i in 0..ex.GetNumberOfStreams().map_err(e)? {
-            ex.SetStreamSelection(i, i == stream).map_err(e)?;
+        // `stream` is the file reader's number (audio_streams). Media Engine numbers the same
+        // streams the other way round (the reader has the sound tracks then the picture, Media
+        // Engine the picture then the sound tracks last to first): picking by the reader's number
+        // played the wrong track (the first track's slider moved the last track, and so on).
+        let n = ex.GetNumberOfStreams().map_err(e)?;
+        let want = n.checked_sub(1 + stream).ok_or("no such track")?;
+        for i in 0..n {
+            ex.SetStreamSelection(i, i == want).map_err(e)?;
         }
         ex.ApplyStreamSelections().map_err(e)?;
         Ok(engine)
@@ -166,6 +214,20 @@ unsafe fn play(path: &Path, max: (u32, u32), tracks: Vec<(u32, f32)>, rx: &Recei
                 return Err("The clip didn't open.".into());
             }
             std::thread::sleep(Duration::from_millis(10));
+        }
+        if VERBOSE.load(std::sync::atomic::Ordering::Relaxed) {
+            if let Ok(ex) = engine.cast::<IMFMediaEngineEx>() {
+                let guids = PROBE.lock().unwrap().clone();
+                for i in 0..ex.GetNumberOfStreams().unwrap_or(0) {
+                    let mut line = format!("probe: engine stream {i}:");
+                    for g in &guids {
+                        if let Ok(v) = ex.GetStreamAttribute(i, g) {
+                            line += &format!(" | {g:?}={}", pv(&v));
+                        }
+                    }
+                    log(&line);
+                }
+            }
         }
         let (mut vw, mut vh) = (0u32, 0u32);
         let _ = engine.GetNativeVideoSize(Some(&mut vw), Some(&mut vh));
